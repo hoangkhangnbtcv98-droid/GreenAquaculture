@@ -1,0 +1,2543 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Báo Cáo Kinh Doanh Tháng 10/2026 - Châu Hoàng Khang | Green Aquaculture</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Font Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f3f6f4;
+            color: #1e293b;
+        }
+        /* Green Aquaculture Brand Colors */
+        .bg-green-brand { background-color: #00873c; }
+        .bg-green-brand-light { background-color: #00a84f; }
+        .text-green-brand { color: #00873c; }
+        .border-green-brand { border-color: #00873c; }
+
+        .brand-grid-bg {
+            background-image: radial-gradient(#00873c18 1px, transparent 1px);
+            background-size: 20px 20px;
+        }
+
+        /* Editable Mode Styles */
+        body.edit-mode-active .cell-editable {
+            background-color: #fefce8;
+            border: 1px dashed #eab308;
+            border-radius: 4px;
+            padding: 2px 5px;
+            cursor: text;
+            transition: all 0.15s ease;
+            display: inline-block;
+            min-width: 36px;
+        }
+        body.edit-mode-active .cell-editable:hover {
+            background-color: #fef08a;
+            border-color: #ca8a04;
+        }
+        body.edit-mode-active .cell-editable:focus {
+            outline: none;
+            background-color: #ffffff;
+            border: 1.5px solid #00873c;
+            box-shadow: 0 0 0 2px rgba(0, 135, 60, 0.2);
+        }
+
+        /* Always editable plan cells subtly highlighted even outside global edit mode */
+        .cell-plan-always {
+            background-color: #fefce8;
+            border: 1px dashed #eab308;
+            border-radius: 4px;
+            padding: 2px 5px;
+            cursor: text;
+            display: inline-block;
+            min-width: 36px;
+        }
+        .cell-plan-always:focus {
+            outline: none;
+            background-color: #ffffff;
+            border: 1.5px solid #00873c;
+            box-shadow: 0 0 0 2px rgba(0, 135, 60, 0.2);
+        }
+
+        .edit-only-col {
+            display: none;
+        }
+        body.edit-mode-active .edit-only-col {
+            display: table-cell;
+        }
+        .edit-only-btn {
+            display: none;
+        }
+        body.edit-mode-active .edit-only-btn {
+            display: inline-flex;
+        }
+
+        /* Print / PDF Styles */
+        @media print {
+            body {
+                background-color: #ffffff !important;
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+            .no-print, .edit-only-col, .edit-only-btn {
+                display: none !important;
+            }
+            .print-break-before {
+                page-break-before: always;
+            }
+            .print-avoid-break {
+                break-inside: avoid;
+                page-break-inside: avoid;
+            }
+            .cell-editable, .cell-plan-always {
+                background-color: transparent !important;
+                border: none !important;
+                padding: 0 !important;
+            }
+            .shadow-sm, .shadow-md, .shadow-lg, .shadow-2xl {
+                box-shadow: none !important;
+            }
+            .container-max {
+                max-width: 100% !important;
+                padding: 0 !important;
+                margin: 0 !important;
+            }
+        }
+    </style>
+</head>
+<body class="brand-grid-bg min-h-screen pb-14">
+
+    <!-- Toast Notification Banner -->
+    <div id="toast-container" class="no-print fixed bottom-5 right-5 z-[100] flex flex-col gap-2 max-w-sm pointer-events-none"></div>
+
+    <!-- Top Floating Action Bar -->
+    <div class="no-print sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b border-emerald-200 shadow-sm px-3 sm:px-5 py-2.5">
+        <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2.5">
+            <!-- Brand & Status -->
+            <div class="flex items-center gap-2.5">
+                <span class="inline-flex items-center justify-center w-9 h-9 rounded-xl bg-green-brand text-white font-extrabold text-sm shadow-sm">GA</span>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <p class="text-xs font-extrabold text-emerald-800 uppercase tracking-wider">Green Aquaculture</p>
+                        <span id="gs-status-badge" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-100 text-slate-600">
+                            <span class="w-1.5 h-1.5 rounded-full bg-slate-400"></span>
+                            Lưu cục bộ (Local)
+                        </span>
+                    </div>
+                    <p class="text-[11px] text-slate-500">Báo cáo động • Tự động tính toán & Đồng bộ Google Sheets</p>
+                </div>
+            </div>
+
+            <!-- Quick Nav Links -->
+            <div class="hidden xl:flex items-center gap-1 bg-slate-100 p-1 rounded-xl text-xs font-medium">
+                <a href="#sec-kpi" class="px-2.5 py-1.5 rounded-lg hover:bg-white hover:text-green-brand transition">KPI</a>
+                <a href="#sec-charts" class="px-2.5 py-1.5 rounded-lg hover:bg-white hover:text-green-brand transition">Biểu đồ</a>
+                <a href="#sec-monthly-growth" class="px-2.5 py-1.5 rounded-lg hover:bg-white hover:text-green-brand transition font-semibold text-green-brand">Tăng trưởng tháng</a>
+                <a href="#sec-ck" class="px-2.5 py-1.5 rounded-lg hover:bg-white hover:text-green-brand transition">Bảng CK</a>
+                <a href="#sec-net" class="px-2.5 py-1.5 rounded-lg hover:bg-white hover:text-green-brand transition">Bảng NET</a>
+                <a href="#sec-bsl" class="px-2.5 py-1.5 rounded-lg hover:bg-white hover:text-green-brand transition">Bảng BSL</a>
+                <a href="#sec-debt" class="px-2.5 py-1.5 rounded-lg hover:bg-white hover:text-green-brand transition">Công nợ</a>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+                <!-- Toggle Edit Mode -->
+                <button id="btn-toggle-edit" onclick="toggleEditMode()" class="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-bold rounded-xl border border-amber-300 bg-amber-50 text-amber-800 hover:bg-amber-100 transition shadow-sm">
+                    <i data-lucide="edit-3" class="w-3.5 h-3.5"></i>
+                    <span id="btn-edit-text">Bật Chỉnh Sửa Toàn Bộ</span>
+                </button>
+
+                <!-- Google Sheets Sync Modal Trigger -->
+                <button onclick="openSheetModal('sync')" class="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-bold rounded-xl bg-emerald-50 text-green-brand border border-emerald-300 hover:bg-emerald-100 transition shadow-sm">
+                    <i data-lucide="sheet" class="w-3.5 h-3.5"></i>
+                    <span>Kết nối Google Sheet</span>
+                </button>
+
+                <!-- Quick Sync Now (if URL configured) -->
+                <button id="btn-quick-sync" onclick="syncFromGoogleSheet()" class="hidden inline-flex items-center gap-1 px-2.5 py-2 text-xs font-semibold rounded-xl bg-teal-600 text-white hover:bg-teal-700 transition shadow-sm" title="Kéo dữ liệu mới nhất từ Google Sheet">
+                    <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+                </button>
+
+                <!-- Reset Default -->
+                <button onclick="openResetConfirm()" class="inline-flex items-center gap-1 px-2.5 py-2 text-xs font-medium text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-xl transition" title="Khôi phục số liệu gốc BCKD Khang T10/26">
+                    <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+                    <span class="hidden sm:inline">Mặc định</span>
+                </button>
+
+                <!-- Print / Export PDF -->
+                <button onclick="window.print()" class="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-bold text-white bg-green-brand hover:bg-green-brand-light rounded-xl shadow-sm transition">
+                    <i data-lucide="printer" class="w-3.5 h-3.5"></i>
+                    <span>In / PDF</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Edit Mode Helper Sub-bar -->
+        <div id="edit-mode-banner" class="hidden max-w-7xl mx-auto mt-2 pt-2 border-t border-amber-200 flex flex-wrap items-center justify-between gap-2 text-xs text-amber-900">
+            <div class="flex items-center gap-2">
+                <span class="px-2 py-0.5 rounded bg-amber-400 text-slate-900 font-bold uppercase text-[10px]">Đang bật chế độ sửa</span>
+                <span>Nhấp trực tiếp vào <strong>tên đại lý</strong> hoặc <strong>bất kỳ ô số liệu nào</strong> để chỉnh sửa. Toàn bộ tổng cộng, KPI và biểu đồ sẽ tự động cập nhật ngay lập tức!</span>
+            </div>
+            <div class="flex items-center gap-2">
+                <button onclick="openSheetModal('paste')" class="px-2.5 py-1 rounded-lg bg-white border border-amber-300 font-semibold hover:bg-amber-50 transition">
+                    📋 Dán từ Excel / Sheet
+                </button>
+                <button onclick="exportJSONFile()" class="px-2.5 py-1 rounded-lg bg-white border border-amber-300 font-semibold hover:bg-amber-50 transition">
+                    ⬇️ Xuất JSON
+                </button>
+                <label class="px-2.5 py-1 rounded-lg bg-white border border-amber-300 font-semibold hover:bg-amber-50 transition cursor-pointer">
+                    ⬆️ Nhập JSON
+                    <input type="file" accept=".json" class="hidden" onchange="importJSONFile(event)">
+                </label>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Report Container -->
+    <div class="container-max max-w-7xl mx-auto px-4 sm:px-6 pt-6 space-y-6">
+
+        <!-- 1. HEADER / TRANG BÌA BÁO CÁO -->
+        <header class="relative overflow-hidden rounded-2xl bg-gradient-to-r from-[#007a36] via-[#00873c] to-[#00a84f] text-white shadow-lg print-avoid-break">
+            <div class="absolute right-0 top-0 bottom-0 w-1/3 opacity-10 pointer-events-none flex items-center justify-center">
+                <svg viewBox="0 0 200 200" class="w-full h-full fill-current">
+                    <polygon points="100,10 190,100 100,190 10,100" />
+                </svg>
+            </div>
+
+            <div class="relative z-10 p-6 sm:p-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+                <div class="flex items-center gap-4">
+                    <div class="relative w-20 h-20 sm:w-24 sm:h-24 flex-shrink-0 flex items-center justify-center">
+                        <div class="w-16 h-16 sm:w-20 sm:h-20 bg-white rotate-45 rounded-lg shadow-md border-2 border-emerald-200 flex items-center justify-center">
+                            <div class="-rotate-45 text-center">
+                                <span class="block font-extrabold italic text-slate-800 text-base sm:text-lg tracking-tight leading-none">Green</span>
+                                <span class="block text-[9px] font-bold text-[#00873c] tracking-widest uppercase mt-0.5">Aquaculture</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div>
+                        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 backdrop-blur-sm text-xs font-medium mb-2">
+                            <span class="w-2 h-2 rounded-full bg-emerald-300 animate-pulse"></span>
+                            BÁO CÁO HOẠT ĐỘNG KINH DOANH ĐỊNH KỲ
+                        </div>
+                        <h1 class="text-2xl sm:text-3xl lg:text-4xl font-extrabold tracking-tight uppercase">
+                            BÁO CÁO KINH DOANH THÁNG 10/2026
+                        </h1>
+                        <p class="text-emerald-100 text-sm sm:text-base mt-1 font-medium italic">
+                            Animal Health... We Care
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Right Sales Rep Info Card -->
+                <div class="w-full md:w-auto bg-white/10 backdrop-blur-md border border-white/20 rounded-xl p-4 sm:min-w-[300px]">
+                    <div class="space-y-2 text-sm">
+                        <div class="flex items-center justify-between gap-4 border-b border-white/15 pb-1.5">
+                            <span class="text-emerald-100 text-xs uppercase">Nhân viên KD:</span>
+                            <span id="meta-rep-name" class="font-bold text-base text-white">Châu Hoàng Khang</span>
+                        </div>
+                        <div class="flex items-center justify-between gap-4 border-b border-white/15 pb-1.5">
+                            <span class="text-emerald-100 text-xs uppercase">Thị trường:</span>
+                            <span id="meta-market" class="font-semibold text-white">Bạc Liêu / Cà Mau</span>
+                        </div>
+                        <div class="flex items-center justify-between gap-4">
+                            <span class="text-emerald-100 text-xs uppercase">Kỳ báo cáo:</span>
+                            <span id="meta-period" class="font-semibold text-amber-300">Lũy kế đến T10/2026</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- 2. THẺ KPI TỔNG QUAN (DYNAMIC REAL-TIME) -->
+        <section id="sec-kpi" class="space-y-3 print-avoid-break">
+            <div class="flex items-center justify-between">
+                <h2 class="text-base sm:text-lg font-bold text-slate-800 flex items-center gap-2">
+                    <span class="w-1.5 h-6 bg-green-brand rounded-full"></span>
+                    1. TỔNG QUAN CHỈ TIÊU KPI (TỰ ĐỘNG CẬP NHẬT)
+                </h2>
+                <span class="text-xs text-slate-500 font-medium">Đơn vị tính: VNĐ</span>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                <!-- KPI 1: Doanh số CK -->
+                <div class="bg-white rounded-2xl p-5 border border-emerald-100 shadow-sm hover:shadow-md transition">
+                    <div class="flex items-center justify-between mb-3">
+                        <span class="text-xs font-bold uppercase tracking-wider text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-lg">Doanh số CK Lũy kế</span>
+                        <div class="w-9 h-9 rounded-xl bg-emerald-100 text-green-brand flex items-center justify-center">
+                            <i data-lucide="trending-up" class="w-5 h-5"></i>
+                        </div>
+                    </div>
+                    <div id="kpi-ck-sold" class="text-2xl font-extrabold text-slate-900 tracking-tight">536.773.250 đ</div>
+                    <p class="text-xs text-slate-500 mt-1">Riêng T10/2026: <strong id="kpi-ck-t10" class="text-slate-700">21.670.000 đ</strong></p>
+
+                    <div class="mt-4 pt-3 border-t border-slate-100 space-y-1.5 text-xs">
+                        <div class="flex justify-between">
+                            <span class="text-slate-500">So cùng kỳ 2025:</span>
+                            <span id="kpi-ck-yoy" class="font-bold text-emerald-600">108,4% (+8,4%)</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-slate-500">Đạt KH lũy kế T10:</span>
+                            <span id="kpi-ck-kh-lk" class="font-bold text-amber-600">77,0%</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-slate-500">Đạt ĐKĐN 2026:</span>
+                            <span id="kpi-ck-kh-year" class="font-bold text-slate-700">46,7%</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- KPI 2: Doanh số NET -->
+                <div class="bg-white rounded-2xl p-5 border border-emerald-100 shadow-sm hover:shadow-md transition">
+                    <div class="flex items-center justify-between mb-3">
+                        <span class="text-xs font-bold uppercase tracking-wider text-teal-700 bg-teal-50 px-2.5 py-1 rounded-lg">Doanh số NET Lũy kế</span>
+                        <div class="w-9 h-9 rounded-xl bg-teal-100 text-teal-700 flex items-center justify-center">
+                            <i data-lucide="award" class="w-5 h-5"></i>
+                        </div>
+                    </div>
+                    <div id="kpi-net-sold" class="text-2xl font-extrabold text-teal-700 tracking-tight">84.300.000 đ</div>
+                    <p class="text-xs text-slate-500 mt-1">Riêng T10/2026: <strong id="kpi-net-t10" class="text-slate-700">17.250.000 đ</strong></p>
+
+                    <div class="mt-4 pt-3 border-t border-slate-100 space-y-1.5 text-xs">
+                        <div class="flex justify-between">
+                            <span class="text-slate-500">So cùng kỳ 2025:</span>
+                            <span id="kpi-net-yoy" class="font-bold text-emerald-600">121,3%</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-slate-500">Đạt KH cả năm:</span>
+                            <span id="kpi-net-kh-year" class="font-bold text-emerald-600 bg-emerald-50 px-1.5 rounded">252,7%</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-slate-500">Dự kiến cả năm:</span>
+                            <span id="kpi-net-forecast" class="font-semibold text-slate-700">138.300.000 đ</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- KPI 3: Nhóm hàng Basolus (BSL) -->
+                <div class="bg-white rounded-2xl p-5 border border-emerald-100 shadow-sm hover:shadow-md transition">
+                    <div class="flex items-center justify-between mb-3">
+                        <span class="text-xs font-bold uppercase tracking-wider text-blue-700 bg-blue-50 px-2.5 py-1 rounded-lg">Nhóm Basolus (BSL)</span>
+                        <div class="w-9 h-9 rounded-xl bg-blue-100 text-blue-700 flex items-center justify-center">
+                            <i data-lucide="flask-conical" class="w-5 h-5"></i>
+                        </div>
+                    </div>
+                    <div id="kpi-bsl-sold" class="text-2xl font-extrabold text-blue-700 tracking-tight">0 đ</div>
+                    <p class="text-xs text-slate-500 mt-1">Trạng thái: <strong class="text-slate-700">Khai phá & Demo</strong></p>
+
+                    <div class="mt-4 pt-3 border-t border-slate-100 space-y-1.5 text-xs">
+                        <div class="flex justify-between">
+                            <span class="text-slate-500">ĐKĐN 2026:</span>
+                            <span id="kpi-bsl-dk" class="font-bold text-slate-700">0 đ</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-slate-500">Kế hoạch T11 - T12:</span>
+                            <span id="kpi-bsl-plan" class="font-bold text-blue-700">25.000.000 đ</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-slate-500">Dự kiến cả năm 2026:</span>
+                            <span id="kpi-bsl-target" class="font-bold text-emerald-600">25.000.000 đ</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- KPI 4: Tổng Công nợ & Thu hồi -->
+                <div class="bg-white rounded-2xl p-5 border border-emerald-100 shadow-sm hover:shadow-md transition">
+                    <div class="flex items-center justify-between mb-3">
+                        <span class="text-xs font-bold uppercase tracking-wider text-rose-700 bg-rose-50 px-2.5 py-1 rounded-lg">Tổng Công Nợ Hiện Tại</span>
+                        <div class="w-9 h-9 rounded-xl bg-rose-100 text-rose-700 flex items-center justify-center">
+                            <i data-lucide="wallet" class="w-5 h-5"></i>
+                        </div>
+                    </div>
+                    <div id="kpi-total-debt" class="text-2xl font-extrabold text-rose-600 tracking-tight">100.398.250 đ</div>
+                    <p class="text-xs text-slate-500 mt-1">CK: <strong id="kpi-debt-ck">83.148.250 đ</strong> | NET+BSL: <strong id="kpi-debt-net">17.250.000 đ</strong></p>
+
+                    <div class="mt-4 pt-3 border-t border-slate-100 space-y-1.5 text-xs">
+                        <div class="flex justify-between">
+                            <span class="text-slate-500">Kế hoạch thu 4 tuần:</span>
+                            <span id="kpi-debt-plan" class="font-bold text-emerald-600">100.398.250 đ</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-slate-500">Dư nợ còn lại sau thu:</span>
+                            <span id="kpi-debt-rem" class="font-bold text-slate-800">0 đ</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-slate-500">Tỷ lệ thu hồi KH:</span>
+                            <span id="kpi-debt-pct" class="font-semibold text-emerald-700">100,0%</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. BIỂU ĐỒ TRỰC QUAN TƯƠNG TÁC (CHART.JS) -->
+        <section id="sec-charts" class="space-y-3 print-avoid-break">
+            <h2 class="text-base sm:text-lg font-bold text-slate-800 flex items-center gap-2">
+                <span class="w-1.5 h-6 bg-green-brand rounded-full"></span>
+                2. PHÂN TÍCH TRỰC QUAN DOANH SỐ CHIẾT KHẤU THEO ĐẠI LÝ
+            </h2>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+                <div class="lg:col-span-2 bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                        <div>
+                            <h3 class="text-sm font-bold text-slate-800">So sánh Lũy kế T10/2025 vs KH Lũy kế T10/26 vs Thực bán T10/26</h3>
+                            <p class="text-xs text-slate-500">Đơn vị: Triệu đồng (Tự động cập nhật khi sửa Bảng 1)</p>
+                        </div>
+                    </div>
+                    <div class="relative h-72 w-full">
+                        <canvas id="barComparisonChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm flex flex-col justify-between">
+                    <div>
+                        <h3 class="text-sm font-bold text-slate-800">Tỷ trọng đóng góp Doanh số CK (T10/2026)</h3>
+                        <p class="text-xs text-slate-500 mb-3" id="doughnut-subtitle">Tổng lũy kế: 536,77 triệu đồng</p>
+                    </div>
+                    <div class="relative h-56 w-full flex items-center justify-center">
+                        <canvas id="doughnutShareChart"></canvas>
+                    </div>
+                    <div id="doughnut-top-summary" class="mt-3 pt-3 border-t border-slate-100 text-xs text-slate-600 flex justify-between">
+                        <span>Top 1: <strong class="text-green-brand">Thanh Thủy (40,2%)</strong></span>
+                        <span>Top 2: <strong class="text-emerald-600">P.V.Lượng (18,6%)</strong></span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3B. MỤC TĂNG TRƯỞNG THÁNG (MONTHLY GROWTH ANALYSIS - EDITABLE) -->
+        <section id="sec-monthly-growth" class="space-y-4 print-break-before">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+                <h2 class="text-base sm:text-lg font-bold text-slate-800 flex items-center gap-2">
+                    <span class="w-1.5 h-6 bg-green-brand rounded-full"></span>
+                    2B. PHÂN TÍCH TĂNG TRƯỞNG THEO THÁNG (MONTHLY GROWTH T1 - T10/2026)
+                </h2>
+                <span class="text-xs bg-emerald-50 text-green-brand border border-emerald-200 font-semibold px-3 py-1 rounded-full">
+                    Biến động MoM & Đối chiếu Kế hoạch tháng
+                </span>
+            </div>
+
+            <!-- Highlight Cards -->
+            <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4 print-avoid-break">
+                <div class="bg-white rounded-2xl p-4 border border-emerald-100 shadow-sm">
+                    <div class="flex items-center justify-between text-xs font-bold text-emerald-700 mb-1.5">
+                        <span class="uppercase tracking-wider">Tháng tăng mạnh nhất</span>
+                        <span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">T2 & T6/2026</span>
+                    </div>
+                    <p class="text-lg font-extrabold text-slate-900">Bứt phá mùa vụ</p>
+                    <p class="text-xs text-slate-600 mt-1 leading-relaxed">
+                        Tháng 2 đạt đỉnh đầu vụ (<strong>142,7 tr</strong> toàn thị trường). Tháng 6 phục hồi mạnh mẽ lên <strong>92,0 tr</strong> dẫn dắt bởi Thanh Thủy (300).
+                    </p>
+                </div>
+
+                <div class="bg-white rounded-2xl p-4 border border-amber-100 shadow-sm">
+                    <div class="flex items-center justify-between text-xs font-bold text-amber-700 mb-1.5">
+                        <span class="uppercase tracking-wider">Tháng chững / chuyển vụ</span>
+                        <span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">T4 - T5/2026</span>
+                    </div>
+                    <p class="text-lg font-extrabold text-slate-900">Chuyển giao vụ nuôi</p>
+                    <p class="text-xs text-slate-600 mt-1 leading-relaxed">
+                        DS CK Thanh Thủy đạt <strong>20.185.000 đ</strong> (T4) và <strong>17.490.000 đ</strong> (T5), bù đắp nhờ nhóm <strong>NET 10.200.000 đ</strong> ở T5.
+                    </p>
+                </div>
+
+                <div class="bg-white rounded-2xl p-4 border border-teal-100 shadow-sm">
+                    <div class="flex items-center justify-between text-xs font-bold text-teal-700 mb-1.5">
+                        <span class="uppercase tracking-wider">Nhịp điệu T10/2026</span>
+                        <span class="px-2 py-0.5 rounded-full bg-teal-100 text-teal-800">+81,2% MoM (TT)</span>
+                    </div>
+                    <p class="text-lg font-extrabold text-slate-900">Đà hồi phục cuối thu</p>
+                    <p class="text-xs text-slate-600 mt-1 leading-relaxed">
+                        Thanh Thủy đạt <strong>21,67 tr CK + 17,25 tr NET = 38,92 tr</strong> (so với 21,47 tr ở T9). Tổng thị trường tháng 10 đạt <strong>38,92 tr</strong>.
+                    </p>
+                </div>
+
+                <div class="bg-white rounded-2xl p-4 border border-blue-100 shadow-sm">
+                    <div class="flex items-center justify-between text-xs font-bold text-blue-700 mb-1.5">
+                        <span class="uppercase tracking-wider">Mục tiêu bứt phá Q4</span>
+                        <span class="px-2 py-0.5 rounded-full bg-blue-100 text-blue-800">T11 - T12/2026</span>
+                    </div>
+                    <p class="text-lg font-extrabold text-slate-900">Tăng tốc về đích</p>
+                    <p class="text-xs text-slate-600 mt-1 leading-relaxed">
+                        Kế hoạch CK T11 là <strong>215,0 tr</strong> và T12 là <strong>250,0 tr</strong>, kết hợp đẩy mạnh dòng <strong>Basolus (25,0 tr)</strong> và duy trì đà <strong>NET</strong>.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Combo Chart -->
+            <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm print-avoid-break">
+                <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+                    <div>
+                        <h3 class="text-sm sm:text-base font-bold text-slate-800" id="monthly-chart-title">
+                            Biểu Đồ Tăng Trưởng Doanh Số Theo Tháng & % Tăng Trưởng MoM (T1 - T10/2026 & KH T11 - T12)
+                        </h3>
+                        <p class="text-xs text-slate-500">
+                            Cột: Doanh số thực tế & Kế hoạch theo tháng (Triệu VNĐ) • Đường: % Tăng trưởng so với tháng trước (MoM)
+                        </p>
+                    </div>
+
+                    <div class="no-print flex flex-wrap items-center gap-2">
+                        <div class="inline-flex rounded-xl bg-slate-100 p-1 text-xs font-semibold">
+                            <button type="button" data-group="ALL" onclick="setMonthlyFilter('ALL', currentAgentFilter)" class="mg-group-btn px-2.5 py-1.5 rounded-lg bg-green-brand text-white transition">Tất cả</button>
+                            <button type="button" data-group="CK" onclick="setMonthlyFilter('CK', currentAgentFilter)" class="mg-group-btn px-2.5 py-1.5 rounded-lg text-slate-600 hover:bg-white transition">Nhóm CK</button>
+                            <button type="button" data-group="NET" onclick="setMonthlyFilter('NET', currentAgentFilter)" class="mg-group-btn px-2.5 py-1.5 rounded-lg text-slate-600 hover:bg-white transition">Nhóm NET</button>
+                            <button type="button" data-group="BSL" onclick="setMonthlyFilter('BSL', currentAgentFilter)" class="mg-group-btn px-2.5 py-1.5 rounded-lg text-slate-600 hover:bg-white transition">Basolus</button>
+                        </div>
+
+                        <select id="agent-growth-filter" onchange="setMonthlyFilter(currentGroupFilter, this.value)" class="text-xs font-semibold bg-white border border-slate-300 rounded-xl px-3 py-2 text-slate-700 focus:outline-none focus:border-green-brand">
+                            <option value="ALL_MARKET">Toàn thị trường Cà Mau / Bạc Liêu</option>
+                            <option value="THANH_THUY">Đại lý Thanh Thủy (300)</option>
+                            <option value="PHAM_VAN_LUONG">Đại lý Phạm Văn Lượng (Mới)</option>
+                            <option value="PHAM_VAN_TONG">Đại lý Phạm Văn Tòng (Mới)</option>
+                            <option value="GIA_LAC">Đại lý Gia Lạc</option>
+                            <option value="HONG_TUOI">Đại lý Hồng Tươi</option>
+                            <option value="ANH_DUY">Đại lý Anh Duy</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="relative h-80 w-full">
+                    <canvas id="monthlyGrowthComboChart"></canvas>
+                </div>
+            </div>
+
+            <!-- Monthly Growth Analytics Table (Editable in Edit Mode) -->
+            <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden print-avoid-break">
+                <div class="bg-[#007a36] text-white px-5 py-3.5 flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex items-center gap-2">
+                        <i data-lucide="activity" class="w-4 h-4"></i>
+                        <h3 class="font-bold text-sm sm:text-base uppercase tracking-wide" id="monthly-table-title">
+                            Bảng Phân Tích Tăng Trưởng Theo Tháng (T1 - T10/2026 & Dự Kiến T11 - T12)
+                        </h3>
+                    </div>
+                    <span class="text-xs bg-white/20 px-2.5 py-0.5 rounded-full" id="monthly-table-badge">
+                        Toàn thị trường • Tất cả nhóm hàng
+                    </span>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-xs text-left border-collapse">
+                        <thead>
+                            <tr class="bg-emerald-50 text-slate-800 font-bold border-b border-emerald-200">
+                                <th class="py-3 px-3 border-r">Tháng</th>
+                                <th class="py-3 px-3 text-right border-r">Kế Hoạch Tháng</th>
+                                <th class="py-3 px-3 text-right border-r bg-emerald-100/60 text-green-brand">Thực Đạt / Dự Kiến</th>
+                                <th class="py-3 px-3 text-right border-r">Biến Động So Với Tháng Trước</th>
+                                <th class="py-3 px-3 text-center border-r">% Tăng Trưởng (MoM)</th>
+                                <th class="py-3 px-3 text-center border-r">% Đạt KH Tháng</th>
+                                <th class="py-3 px-4">Ghi Chú & Diễn Biến Thị Trường</th>
+                            </tr>
+                        </thead>
+                        <tbody id="monthly-growth-tbody" class="divide-y divide-slate-200"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- 4. BẢNG 1 & BẢNG 2: DOANH SỐ CHIẾT KHẤU (CK) & KẾ HOẠCH BÁN HÀNG CUỐI NĂM -->
+        <section id="sec-ck" class="space-y-5 print-break-before">
+            <!-- Bảng 1 -->
+            <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden print-avoid-break">
+                <div class="bg-green-brand text-white px-5 py-3.5 flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex items-center gap-2">
+                        <i data-lucide="table" class="w-4 h-4"></i>
+                        <h3 class="font-bold text-sm sm:text-base uppercase tracking-wide">Bảng 1: Doanh Số Chiết Khấu (CK) 2025 - 2026</h3>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <button onclick="addAgentRow('ck')" class="edit-only-btn items-center gap-1 px-2.5 py-1 rounded-lg bg-amber-400 text-slate-900 font-bold text-xs hover:bg-amber-300 transition">
+                            + Thêm đại lý
+                        </button>
+                        <span class="text-xs bg-white/20 px-2.5 py-0.5 rounded-full">Đơn vị: VNĐ</span>
+                    </div>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-xs text-left border-collapse">
+                        <thead>
+                            <tr class="bg-emerald-50/90 text-slate-800 font-bold border-b border-emerald-200">
+                                <th class="py-3 px-3 border-r border-emerald-100">Đại Lý</th>
+                                <th class="py-3 px-2.5 text-right border-r border-emerald-100">LK T10/2025</th>
+                                <th class="py-3 px-2.5 text-right border-r border-emerald-100">DS Năm 2025</th>
+                                <th class="py-3 px-2.5 text-right border-r border-emerald-100">KH T10/26</th>
+                                <th class="py-3 px-2.5 text-right border-r border-emerald-100">KH LK T10/26</th>
+                                <th class="py-3 px-2.5 text-right border-r border-emerald-100">ĐKĐN 2026</th>
+                                <th class="py-3 px-2.5 text-right border-r border-emerald-100 bg-amber-50/60">Thực bán T10/26</th>
+                                <th class="py-3 px-2.5 text-right border-r border-emerald-100 bg-emerald-100/60 text-green-brand">LK T10/2026</th>
+                                <th class="py-3 px-2 text-center border-r border-emerald-100">TT CK</th>
+                                <th class="py-3 px-2 text-center border-r border-emerald-100">TT KH</th>
+                                <th class="py-3 px-2 text-center border-r border-emerald-100">26/25</th>
+                                <th class="py-3 px-2 text-center border-r border-emerald-100">26/ĐK26</th>
+                                <th class="py-3 px-3 text-right text-rose-700">DS CL Cần Bán</th>
+                                <th class="edit-only-col py-3 px-2 text-center">Xóa</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tbody-ck-sales" class="divide-y divide-slate-200"></tbody>
+                        <tfoot id="tfoot-ck-sales"></tfoot>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Bảng 2: Kế hoạch bán hàng DS (CK) Cuối năm -->
+            <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden print-avoid-break">
+                <div class="bg-[#007a36] text-white px-5 py-3.5 flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex items-center gap-2">
+                        <i data-lucide="calendar-check" class="w-4 h-4"></i>
+                        <h3 class="font-bold text-sm sm:text-base uppercase tracking-wide">Bảng 2: Kế Hoạch Bán Hàng Doanh Số CK Cuối Năm (T11 - T12/2026)</h3>
+                    </div>
+                    <span class="text-xs bg-amber-400 text-slate-900 font-semibold px-2.5 py-0.5 rounded-full no-print">Nhấp vào ô vàng để điều chỉnh KH T11/T12</span>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-xs text-left border-collapse">
+                        <thead>
+                            <tr class="bg-emerald-50 text-slate-800 font-bold border-b border-emerald-200">
+                                <th class="py-3 px-4 border-r">Đại Lý</th>
+                                <th class="py-3 px-3 text-right border-r">ĐKĐN 2026</th>
+                                <th class="py-3 px-3 text-right border-r">Doanh số đã bán</th>
+                                <th class="py-3 px-3 text-right border-r bg-amber-50">Tháng 11</th>
+                                <th class="py-3 px-3 text-right border-r bg-amber-50">Tháng 12</th>
+                                <th class="py-3 px-3 text-right border-r bg-emerald-100/50 text-green-brand">Tổng DS bán + ĐK</th>
+                                <th class="py-3 px-4 text-right">Chênh lệch ĐK</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tbody-ck-plan" class="divide-y divide-slate-200"></tbody>
+                        <tfoot id="tfoot-ck-plan"></tfoot>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- 5. BẢNG 3 & BẢNG 4: DOANH SỐ NET 2025 - 2026 & KẾ HOẠCH BÁN HÀNG NET -->
+        <section id="sec-net" class="space-y-5 print-avoid-break">
+            <!-- Bảng 3: Doanh số NET -->
+            <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+                <div class="bg-teal-700 text-white px-5 py-3.5 flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex items-center gap-2">
+                        <i data-lucide="award" class="w-4 h-4"></i>
+                        <h3 class="font-bold text-sm sm:text-base uppercase tracking-wide">Bảng 3: Doanh Số NET 2025 - 2026</h3>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <button onclick="addAgentRow('net')" class="edit-only-btn items-center gap-1 px-2.5 py-1 rounded-lg bg-amber-400 text-slate-900 font-bold text-xs hover:bg-amber-300 transition">
+                            + Thêm đại lý
+                        </button>
+                        <span class="text-xs bg-white/20 px-2.5 py-0.5 rounded-full">Đơn vị: VNĐ</span>
+                    </div>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-xs text-left border-collapse">
+                        <thead>
+                            <tr class="bg-teal-50 text-slate-800 font-bold border-b border-teal-200">
+                                <th class="py-3 px-3 border-r">Đại Lý</th>
+                                <th class="py-3 px-2.5 text-right border-r">NET 2025</th>
+                                <th class="py-3 px-2.5 text-right border-r">ĐKĐN 2026</th>
+                                <th class="py-3 px-2.5 text-right border-r">LK T10/2025</th>
+                                <th class="py-3 px-2.5 text-right border-r">KH LK T10/26</th>
+                                <th class="py-3 px-2.5 text-right border-r bg-amber-50/60">Thực bán T10/26</th>
+                                <th class="py-3 px-2.5 text-right border-r bg-teal-100/60 text-teal-800">LK T10/2026</th>
+                                <th class="py-3 px-2 text-center border-r">% Đạt ĐK</th>
+                                <th class="py-3 px-3 text-right text-rose-700">DS CL Cần Bán</th>
+                                <th class="edit-only-col py-3 px-2 text-center">Xóa</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tbody-net-sales" class="divide-y divide-slate-200"></tbody>
+                        <tfoot id="tfoot-net-sales"></tfoot>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Bảng 4: Kế hoạch bán hàng NET -->
+            <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+                <div class="bg-teal-800 text-white px-5 py-3.5 flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex items-center gap-2">
+                        <i data-lucide="calendar-plus" class="w-4 h-4"></i>
+                        <h3 class="font-bold text-sm sm:text-base uppercase tracking-wide">Bảng 4: Kế Hoạch Bán Hàng NET (T11 - T12/2026)</h3>
+                    </div>
+                    <span class="text-xs bg-emerald-400 text-slate-900 font-semibold px-2.5 py-0.5 rounded-full">Tự động liên kết Bảng 3</span>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-xs text-left border-collapse">
+                        <thead>
+                            <tr class="bg-teal-50 text-slate-800 font-bold border-b border-teal-200">
+                                <th class="py-3 px-4 border-r">Đại Lý</th>
+                                <th class="py-3 px-3 text-right border-r">ĐKĐN 2026</th>
+                                <th class="py-3 px-3 text-right border-r">Doanh số đã bán</th>
+                                <th class="py-3 px-3 text-right border-r bg-amber-50">Tháng 11</th>
+                                <th class="py-3 px-3 text-right border-r bg-amber-50">Tháng 12</th>
+                                <th class="py-3 px-3 text-right border-r bg-teal-100/50 text-teal-800">Tổng DS bán + ĐK</th>
+                                <th class="py-3 px-4 text-right">Chênh lệch ĐK</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tbody-net-plan" class="divide-y divide-slate-200"></tbody>
+                        <tfoot id="tfoot-net-plan"></tfoot>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- 6. BẢNG 5 & BẢNG 6: NHÓM HÀNG BASOLUS (BSL) 2025 - 2026 & KẾ HOẠCH BÁN HÀNG -->
+        <section id="sec-bsl" class="space-y-5 print-break-before print-avoid-break">
+            <!-- Bảng 5: BSL 2025 - 2026 -->
+            <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+                <div class="bg-blue-700 text-white px-5 py-3.5 flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex items-center gap-2">
+                        <i data-lucide="sparkles" class="w-4 h-4"></i>
+                        <h3 class="font-bold text-sm sm:text-base uppercase tracking-wide">Bảng 5: Nhóm Hàng Vi Sinh Basolus (BSL) 2025 - 2026</h3>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <button onclick="addAgentRow('bsl')" class="edit-only-btn items-center gap-1 px-2.5 py-1 rounded-lg bg-amber-400 text-slate-900 font-bold text-xs hover:bg-amber-300 transition">
+                            + Thêm đại lý
+                        </button>
+                        <span class="text-xs bg-white/20 px-2.5 py-0.5 rounded-full">Đơn vị: VNĐ</span>
+                    </div>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-xs text-left border-collapse">
+                        <thead>
+                            <tr class="bg-blue-50 text-slate-800 font-bold border-b border-blue-200">
+                                <th class="py-3 px-3 border-r">Đại Lý</th>
+                                <th class="py-3 px-2.5 text-right border-r">Basolus 2025</th>
+                                <th class="py-3 px-2.5 text-right border-r">ĐKĐN 2026</th>
+                                <th class="py-3 px-2.5 text-right border-r">LK T10/2025</th>
+                                <th class="py-3 px-2.5 text-right border-r">KH LK T10/26</th>
+                                <th class="py-3 px-2.5 text-right border-r bg-blue-100/60 text-blue-800">LK T10/2026</th>
+                                <th class="py-3 px-3 text-right text-rose-700">DS CL Cần Bán</th>
+                                <th class="py-3 px-4 border-l">Ghi chú triển khai thực tế</th>
+                                <th class="edit-only-col py-3 px-2 text-center">Xóa</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tbody-bsl-sales" class="divide-y divide-slate-200"></tbody>
+                        <tfoot id="tfoot-bsl-sales"></tfoot>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Bảng 6: Kế hoạch bán hàng BSL -->
+            <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+                <div class="bg-blue-800 text-white px-5 py-3.5 flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex items-center gap-2">
+                        <i data-lucide="calendar" class="w-4 h-4"></i>
+                        <h3 class="font-bold text-sm sm:text-base uppercase tracking-wide">Bảng 6: Kế Hoạch Bán Hàng Basolus (BSL) T11 - T12/2026</h3>
+                    </div>
+                    <span class="text-xs bg-white/20 px-2.5 py-0.5 rounded-full">Tự động liên kết Bảng 5</span>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-xs text-left border-collapse">
+                        <thead>
+                            <tr class="bg-blue-50 text-slate-800 font-bold border-b border-blue-200">
+                                <th class="py-3 px-4 border-r">Đại Lý</th>
+                                <th class="py-3 px-3 text-right border-r">ĐKĐN 2026</th>
+                                <th class="py-3 px-3 text-right border-r">Doanh số đã bán</th>
+                                <th class="py-3 px-3 text-right border-r bg-amber-50">Tháng 11</th>
+                                <th class="py-3 px-3 text-right border-r bg-amber-50">Tháng 12</th>
+                                <th class="py-3 px-3 text-right border-r bg-blue-100/50 text-blue-800">Tổng DS bán + ĐK</th>
+                                <th class="py-3 px-4 text-right">Chênh lệch ĐK</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tbody-bsl-plan" class="divide-y divide-slate-200"></tbody>
+                        <tfoot id="tfoot-bsl-plan"></tfoot>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- 7. BẢNG 7: TÌNH HÌNH CÔNG NỢ & KẾ HOẠCH THU NỢ -->
+        <section id="sec-debt" class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden print-avoid-break">
+            <div class="bg-[#00873c] text-white px-5 py-3.5 flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-2">
+                    <i data-lucide="banknote" class="w-4 h-4"></i>
+                    <h3 class="font-bold text-sm sm:text-base uppercase tracking-wide">Bảng 7: Tình Hình Công Nợ & Kế Hoạch Thu Nợ Chi Tiết (Tuần 1 - Tuần 4)</h3>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button onclick="addAgentRow('debt')" class="edit-only-btn items-center gap-1 px-2.5 py-1 rounded-lg bg-amber-400 text-slate-900 font-bold text-xs hover:bg-amber-300 transition">
+                        + Thêm đại lý nợ
+                    </button>
+                    <span class="text-xs bg-amber-400 text-slate-900 font-semibold px-2.5 py-0.5 rounded-full no-print">Chỉnh sửa trực tiếp kế hoạch Tuần 1 - 4</span>
+                </div>
+            </div>
+            <div class="overflow-x-auto">
+                <table class="w-full text-xs text-left border-collapse">
+                    <thead>
+                        <tr class="bg-emerald-100/80 text-slate-900 font-bold border-b border-emerald-300">
+                            <th rowspan="2" class="py-2.5 px-2.5 text-center border-r border-emerald-200">STT</th>
+                            <th rowspan="2" class="py-2.5 px-3 border-r border-emerald-200">Đại Lý</th>
+                            <th colspan="4" class="py-2 px-3 text-center border-r border-emerald-200 bg-emerald-200/60">Doanh Số & Công Nợ Lũy Kế</th>
+                            <th colspan="6" class="py-2 px-3 text-center bg-amber-200/70 text-slate-900">Kế Hoạch Thu Nợ Tháng 11/2026 (Theo Tuần)</th>
+                            <th rowspan="2" class="edit-only-col py-2.5 px-2 text-center">Xóa</th>
+                        </tr>
+                        <tr class="bg-emerald-50 text-slate-800 font-bold border-b border-emerald-200">
+                            <th class="py-2 px-2.5 text-right border-r">DS CK</th>
+                            <th class="py-2 px-2.5 text-right border-r text-rose-700">Công nợ CK</th>
+                            <th class="py-2 px-2.5 text-right border-r">DS NET+BSL</th>
+                            <th class="py-2 px-2.5 text-right border-r text-rose-700">Nợ NET+BSL</th>
+                            <th class="py-2 px-2 text-right border-r bg-amber-50">Tuần 1</th>
+                            <th class="py-2 px-2 text-right border-r bg-amber-50">Tuần 2</th>
+                            <th class="py-2 px-2 text-right border-r bg-amber-50">Tuần 3</th>
+                            <th class="py-2 px-2 text-right border-r bg-amber-50">Tuần 4</th>
+                            <th class="py-2 px-2.5 text-right bg-emerald-100 text-green-brand border-r">Tổng Thu Nợ</th>
+                            <th class="py-2 px-2.5 text-right bg-rose-50 text-rose-700">Còn Lại</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tbody-debt" class="divide-y divide-slate-200"></tbody>
+                    <tfoot id="tfoot-debt"></tfoot>
+                </table>
+            </div>
+        </section>
+
+        <!-- 8. ĐÁNH GIÁ KPI & GIẢI PHÁP HÀNH ĐỘNG -->
+        <section id="sec-eval" class="space-y-3 print-avoid-break">
+            <h2 class="text-base sm:text-lg font-bold text-slate-800 flex items-center gap-2">
+                <span class="w-1.5 h-6 bg-green-brand rounded-full"></span>
+                3. ĐÁNH GIÁ HIỆU QUẢ KINH DOANH & GIẢI PHÁP HÀNH ĐỘNG Q4/2026
+            </h2>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                <div class="bg-white rounded-2xl p-5 border-l-4 border-green-brand shadow-sm">
+                    <div class="flex items-center gap-2.5 mb-3">
+                        <div class="w-8 h-8 rounded-lg bg-emerald-100 text-green-brand flex items-center justify-center">
+                            <i data-lucide="check-circle-2" class="w-5 h-5"></i>
+                        </div>
+                        <h3 class="font-bold text-slate-800 text-sm sm:text-base">Điểm Mạnh & Kết Quả Đạt Được</h3>
+                    </div>
+                    <ul id="eval-strengths" class="space-y-2.5 text-xs sm:text-sm text-slate-700 leading-relaxed">
+                        <li class="flex items-start gap-2">
+                            <span class="text-green-brand font-bold mt-0.5">•</span>
+                            <span class="cell-editable"><strong>Vượt trội nhóm hàng NET:</strong> Lũy kế T10 đạt <strong>84.300.000 đ</strong>, vượt <strong>252,7%</strong> kế hoạch cả năm (33,36 triệu) và tăng trưởng <strong>121,3%</strong> so với cùng kỳ 2025.</span>
+                        </li>
+                        <li class="flex items-start gap-2">
+                            <span class="text-green-brand font-bold mt-0.5">•</span>
+                            <span class="cell-editable"><strong>Tăng trưởng dương Doanh số CK:</strong> Lũy kế đạt <strong>536.773.250 đ</strong>, tăng trưởng <strong>108,4%</strong> so với cùng kỳ 2025 (494.978.000 đ), giữ vững thị phần tại đại lý nòng cốt Thanh Thủy (300).</span>
+                        </li>
+                        <li class="flex items-start gap-2">
+                            <span class="text-green-brand font-bold mt-0.5">•</span>
+                            <span class="cell-editable"><strong>Khai phá đại lý mới hiệu quả:</strong> Phát triển thành công 2 đại lý mới đóng góp doanh số lớn ngay trong năm đầu: <strong>Phạm Văn Lượng (100.000.000 đ)</strong> và <strong>Phạm Văn Tòng (71.400.000 đ CK + 19.350.000 đ NET)</strong>.</span>
+                        </li>
+                        <li class="flex items-start gap-2">
+                            <span class="text-green-brand font-bold mt-0.5">•</span>
+                            <span class="cell-editable"><strong>Kiểm soát công nợ an toàn:</strong> Hầu hết các đại lý thanh toán tiền mặt/gối đầu chuẩn xác; dư nợ tập trung duy nhất tại Thanh Thủy (300) và nằm trong hạn mức 45 ngày.</span>
+                        </li>
+                    </ul>
+                </div>
+
+                <div class="bg-white rounded-2xl p-5 border-l-4 border-amber-500 shadow-sm">
+                    <div class="flex items-center gap-2.5 mb-3">
+                        <div class="w-8 h-8 rounded-lg bg-amber-100 text-amber-700 flex items-center justify-center">
+                            <i data-lucide="target" class="w-5 h-5"></i>
+                        </div>
+                        <h3 class="font-bold text-slate-800 text-sm sm:text-base">Tồn Tại & Giải Pháp Đột Phá T11 - T12/2026</h3>
+                    </div>
+                    <ul id="eval-actions" class="space-y-2.5 text-xs sm:text-sm text-slate-700 leading-relaxed">
+                        <li class="flex items-start gap-2">
+                            <span class="text-amber-600 font-bold mt-0.5">1.</span>
+                            <span class="cell-editable"><strong>Tăng tốc hoàn thành chỉ tiêu CK (còn lại 613,2 triệu):</strong> Đẩy mạnh chương trình khuyến mãi tích lũy cuối năm cho nhóm đại lý Thanh Thủy (300), Gia Lạc, Hồng Tươi và Anh Duy để bứt phá doanh số T11 - T12.</span>
+                        </li>
+                        <li class="flex items-start gap-2">
+                            <span class="text-amber-600 font-bold mt-0.5">2.</span>
+                            <span class="cell-editable"><strong>Thương mại hóa nhóm hàng Basolus (BSL):</strong> Phối hợp bộ phận kỹ thuật tổ chức hội thảo đầu bờ, cấp mẫu dùng thử tại ao nuôi trọng điểm của Thanh Thủy, Gia Lạc và Phạm Văn Lượng.</span>
+                        </li>
+                        <li class="flex items-start gap-2">
+                            <span class="text-amber-600 font-bold mt-0.5">3.</span>
+                            <span class="cell-editable"><strong>Bám sát lịch thu hồi công nợ hàng tuần:</strong> Thu hồi dứt điểm <strong>100.398.250 đ</strong> tại đại lý Thanh Thủy (300) chia đều 4 tuần trong tháng 11 (~25 triệu/tuần) để mở hạn mức nhập đơn hàng mới.</span>
+                        </li>
+                        <li class="flex items-start gap-2">
+                            <span class="text-amber-600 font-bold mt-0.5">4.</span>
+                            <span class="cell-editable"><strong>Mở rộng độ phủ điểm bán:</strong> Tiếp tục khảo sát và ký kết thêm ít nhất 1 - 2 đại lý tiềm năng tại khu vực Bạc Liêu / Cà Mau.</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- FOOTER / CHỮ KÝ XÁC NHẬN -->
+        <footer class="bg-white rounded-2xl p-6 border border-slate-200/80 shadow-sm print-avoid-break">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-6 text-center text-xs sm:text-sm">
+                <div>
+                    <p class="font-bold text-slate-800 uppercase">Người Lập Báo Cáo</p>
+                    <p class="text-slate-400 italic text-xs mt-0.5">(Ký và ghi rõ họ tên)</p>
+                    <div class="h-16"></div>
+                    <p class="font-bold text-green-brand">Châu Hoàng Khang</p>
+                    <p class="text-slate-500 text-xs">Nhân viên Kinh doanh</p>
+                </div>
+                <div>
+                    <p class="font-bold text-slate-800 uppercase">Quản Lý Khu Vực (ASM)</p>
+                    <p class="text-slate-400 italic text-xs mt-0.5">(Xác nhận số liệu)</p>
+                    <div class="h-16"></div>
+                    <p class="font-semibold text-slate-700">........................................</p>
+                </div>
+                <div>
+                    <p class="font-bold text-slate-800 uppercase">Giám Đốc Kinh Doanh</p>
+                    <p class="text-slate-400 italic text-xs mt-0.5">(Phê duyệt kế hoạch)</p>
+                    <div class="h-16"></div>
+                    <p class="font-semibold text-slate-700">........................................</p>
+                </div>
+            </div>
+            <div class="mt-6 pt-4 border-t border-slate-100 flex flex-wrap items-center justify-between text-xs text-slate-400">
+                <span>© 2026 Green Aquaculture - Animal Health... We Care</span>
+                <span>Báo cáo kinh doanh tháng 10/2026 • Thị trường Bạc Liêu / Cà Mau</span>
+            </div>
+        </footer>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL 1: KẾT NỐI GOOGLE SHEETS & APPS SCRIPT + DÁN DỮ LIỆU NHANH     -->
+    <!-- ===================================================================== -->
+    <div id="modal-gsheet" class="no-print hidden fixed inset-0 z-[90] bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-white rounded-2xl max-w-3xl w-full shadow-2xl border border-emerald-100 overflow-hidden my-8">
+            <!-- Modal Header -->
+            <div class="bg-gradient-to-r from-[#007a36] to-[#00a84f] text-white px-6 py-4 flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                    <i data-lucide="sheet" class="w-5 h-5"></i>
+                    <div>
+                        <h3 class="font-bold text-base">Đồng Bộ Trực Tiếp Google Sheets (Apps Script) & Nhập Nhanh</h3>
+                        <p class="text-xs text-emerald-100">Liên kết 2 chiều với file BCKD Khang T10/26 hoặc dán trực tiếp từ Excel/Sheet</p>
+                    </div>
+                </div>
+                <button onclick="closeSheetModal()" class="p-1.5 rounded-lg bg-white/15 hover:bg-white/25 transition">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <!-- Modal Tabs -->
+            <div class="bg-slate-100 px-6 pt-3 border-b border-slate-200 flex flex-wrap gap-2 text-xs font-bold">
+                <button id="tab-btn-sync" onclick="switchModalTab('sync')" class="px-4 py-2.5 rounded-t-xl bg-white text-green-brand border-t border-x border-slate-200 -mb-px">
+                    1. Kết nối URL Apps Script
+                </button>
+                <button id="tab-btn-script" onclick="switchModalTab('script')" class="px-4 py-2.5 rounded-t-xl text-slate-600 hover:text-slate-900">
+                    2. Mã Google Apps Script (Code.gs)
+                </button>
+                <button id="tab-btn-paste" onclick="switchModalTab('paste')" class="px-4 py-2.5 rounded-t-xl text-slate-600 hover:text-slate-900">
+                    3. Dán nhanh từ Google Sheet / Excel
+                </button>
+            </div>
+
+            <!-- Modal Body -->
+            <div class="p-6 space-y-4 max-h-[75vh] overflow-y-auto text-xs sm:text-sm">
+                <!-- TAB 1: SYNC URL -->
+                <div id="tab-panel-sync" class="space-y-4">
+                    <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-4 text-emerald-900 text-xs leading-relaxed">
+                        <p class="font-bold mb-1">💡 Cách hoạt động liên kết trực tiếp:</p>
+                        <p>Dán đường dẫn <strong>Web App URL</strong> sau khi triển khai đoạn mã ở <strong>Tab 2 (Code.gs)</strong> vào ô bên dưới. Bạn có thể bấm <strong>"Kéo dữ liệu từ Google Sheet"</strong> bất kỳ lúc nào để cập nhật báo cáo mới nhất, hoặc <strong>"Đẩy dữ liệu lên Google Sheet"</strong> sau khi chỉnh sửa trên web.</p>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 uppercase mb-1.5">Google Apps Script Web App URL:</label>
+                        <input id="input-gs-url" type="url" placeholder="https://script.google.com/macros/s/AKfycbx.../exec" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm focus:outline-none focus:border-green-brand focus:ring-2 focus:ring-emerald-200">
+                    </div>
+
+                    <div class="flex flex-wrap items-center gap-2.5 pt-2">
+                        <button onclick="saveGoogleSheetUrl()" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-slate-800 text-white font-bold text-xs hover:bg-slate-900 transition">
+                            <i data-lucide="save" class="w-4 h-4"></i>
+                            Lưu cấu hình URL
+                        </button>
+                        <button onclick="syncFromGoogleSheet()" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-green-brand text-white font-bold text-xs hover:bg-green-brand-light transition shadow-sm">
+                            <i data-lucide="download-cloud" class="w-4 h-4"></i>
+                            Kéo dữ liệu từ Google Sheet (GET)
+                        </button>
+                        <button onclick="pushToGoogleSheet()" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-amber-500 text-slate-950 font-bold text-xs hover:bg-amber-400 transition shadow-sm">
+                            <i data-lucide="upload-cloud" class="w-4 h-4"></i>
+                            Lưu lên Google Sheet (POST)
+                        </button>
+                    </div>
+
+                    <div id="sync-log-box" class="hidden rounded-xl p-3 text-xs border"></div>
+                </div>
+
+                <!-- TAB 2: APPS SCRIPT CODE -->
+                <div id="tab-panel-script" class="hidden space-y-3">
+                    <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5 text-xs text-slate-700 space-y-1">
+                        <p class="font-bold text-slate-900">Hướng dẫn cài đặt trong 3 bước (mất 1 phút):</p>
+                        <p>1. Mở file Google Sheet <strong>BCKD Khang T10/26</strong> → chọn menu <strong>Tiện ích mở rộng (Extensions) → Apps Script</strong>.</p>
+                        <p>2. Xóa code cũ, dán toàn bộ đoạn mã bên dưới vào file <code>Code.gs</code> và nhấn <strong>Lưu (Ctrl+S)</strong>.</p>
+                        <p>3. Nhấn <strong>Triển khai (Deploy) → Tùy chọn triển khai mới (New deployment)</strong> → Chọn loại <strong>Ứng dụng web (Web app)</strong> → Quyền truy cập: <strong>Bất kỳ ai (Anyone)</strong> → Nhấn <strong>Triển khai</strong> và copy URL dán vào Tab 1.</p>
+                    </div>
+
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-bold text-slate-700">Mã nguồn Google Apps Script (Code.gs):</span>
+                        <button onclick="copyAppsScriptCode()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-green-brand text-white font-bold text-xs hover:bg-green-brand-light transition">
+                            <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                            <span id="copy-script-text">Sao chép Code Apps Script</span>
+                        </button>
+                    </div>
+
+                    <textarea id="apps-script-source" readonly rows="13" class="w-full font-mono text-[11px] bg-slate-900 text-emerald-300 p-3.5 rounded-xl border border-slate-700 focus:outline-none">/**
+ * GREEN AQUACULTURE - API ĐỒNG BỘ 2 CHIỀU BÁO CÁO KINH DOANH (BCKD Khang T10/26)
+ * Đọc và ghi dữ liệu trực tiếp từ các sheet: BCKD, DS, Net, BSL, NO
+ */
+
+function doGet(e) {
+  try {
+    var ss = SpreadsheetApp.getActiveSpreadsheet();
+    var result = {
+      status: 'success',
+      updatedAt: new Date().toISOString(),
+      ckSales: readSheetRows(ss, ['BCKD', 'DS'], 12),
+      netSales: readSheetRows(ss, ['Net', 'NET'], 8),
+      bslSales: readSheetRows(ss, ['BSL', 'Basolus'], 7),
+      debtRows: readSheetRows(ss, ['NO', 'CongNo'], 10)
+    };
+    return ContentService.createTextOutput(JSON.stringify(result))
+      .setMimeType(ContentService.MimeType.JSON);
+  } catch (err) {
+    return ContentService.createTextOutput(JSON.stringify({
+      status: 'error',
+      message: err.toString()
+    })).setMimeType(ContentService.MimeType.JSON);
+  }
+}
+
+function doPost(e) {
+  try {
+    var payload = JSON.parse(e.postData.contents);
+    var ss = SpreadsheetApp.getActiveSpreadsheet();
+
+    // Lưu bản sao lưu JSON vào tab WEB_SYNC_LOG để kiểm tra và đối chiếu an toàn
+    var logSheet = ss.getSheetByName('WEB_SYNC_LOG');
+    if (!logSheet) {
+      logSheet = ss.insertSheet('WEB_SYNC_LOG');
+      logSheet.appendRow(['Thời gian đồng bộ', 'Nhân viên', 'Tổng DS CK', 'Tổng DS NET', 'Tổng Công Nợ', 'Dữ liệu JSON']);
+    }
+    logSheet.appendRow([
+      new Date(),
+      payload.meta ? payload.meta.repName : 'Châu Hoàng Khang',
+      payload.summary ? payload.summary.ckSold : 0,
+      payload.summary ? payload.summary.netSold : 0,
+      payload.summary ? payload.summary.totalDebt : 0,
+      JSON.stringify(payload)
+    ]);
+
+    return ContentService.createTextOutput(JSON.stringify({
+      status: 'success',
+      message: 'Đã lưu dữ liệu từ Web Report vào Google Sheet thành công!'
+    })).setMimeType(ContentService.MimeType.JSON);
+  } catch (err) {
+    return ContentService.createTextOutput(JSON.stringify({
+      status: 'error',
+      message: err.toString()
+    })).setMimeType(ContentService.MimeType.JSON);
+  }
+}
+
+function readSheetRows(ss, candidateNames, minCols) {
+  var sheet = null;
+  for (var i = 0; i < candidateNames.length; i++) {
+    sheet = ss.getSheetByName(candidateNames[i]);
+    if (sheet) break;
+  }
+  if (!sheet) return [];
+  var data = sheet.getDataRange().getValues();
+  var rows = [];
+  for (var r = 1; r < data.length; r++) {
+    var name = String(data[r][0] || '').trim();
+    if (!name || name.toLowerCase().indexOf('tổng') === 0 || name.toLowerCase().indexOf('đại lý') === 0) continue;
+    rows.push(data[r].slice(0, minCols));
+  }
+  return rows;
+}</textarea>
+                </div>
+
+                <!-- TAB 3: PASTE FROM EXCEL / GOOGLE SHEET -->
+                <div id="tab-panel-paste" class="hidden space-y-3">
+                    <div class="bg-amber-50 border border-amber-200 rounded-xl p-3.5 text-xs text-amber-900 leading-relaxed">
+                        <p class="font-bold mb-1">📋 Dán trực tiếp vùng dữ liệu từ Google Sheets hoặc Excel:</p>
+                        <p>Bôi đen các dòng đại lý trong Google Sheet (không bao gồm dòng tiêu đề và dòng Tổng cộng), nhấn <strong>Ctrl+C</strong>, sau đó dán (<strong>Ctrl+V</strong>) vào khung dưới đây và chọn bảng đích để tự động cập nhật số liệu.</p>
+                    </div>
+
+                    <div class="flex flex-wrap items-center gap-3">
+                        <label class="text-xs font-bold text-slate-700">Chọn bảng cần cập nhật:</label>
+                        <select id="paste-target-table" class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold bg-white focus:outline-none focus:border-green-brand">
+                            <option value="ck">Bảng 1 & 2: Doanh số CK & Kế hoạch T11-T12</option>
+                            <option value="net">Bảng 3 & 4: Doanh số NET & Kế hoạch T11-T12</option>
+                            <option value="bsl">Bảng 5 & 6: Nhóm Basolus (BSL)</option>
+                            <option value="debt">Bảng 7: Công nợ & Kế hoạch thu nợ Tuần 1-4</option>
+                        </select>
+                    </div>
+
+                    <textarea id="paste-raw-area" rows="7" placeholder="Dán dữ liệu copy từ Google Sheet (phân tách bằng Tab) vào đây...&#10;Ví dụ: Thanh Thủy (300)	218.250.000	255.120.000	35.000.000	240.000.000	350.000.000	15.170.000	215.789.750" class="w-full font-mono text-xs p-3.5 rounded-xl border border-slate-300 focus:outline-none focus:border-green-brand"></textarea>
+
+                    <div class="flex justify-end gap-2">
+                        <button onclick="applyPastedTableData()" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-green-brand text-white font-bold text-xs hover:bg-green-brand-light transition shadow-sm">
+                            <i data-lucide="check" class="w-4 h-4"></i>
+                            Áp dụng dữ liệu vào bảng
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL 2: XÁC NHẬN KHÔI PHỤC MẶC ĐỊNH                                  -->
+    <!-- ===================================================================== -->
+    <div id="modal-reset" class="no-print hidden fixed inset-0 z-[95] bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200 space-y-4">
+            <div class="flex items-center gap-3 text-rose-600">
+                <div class="w-10 h-10 rounded-xl bg-rose-100 flex items-center justify-center">
+                    <i data-lucide="alert-triangle" class="w-5 h-5"></i>
+                </div>
+                <div>
+                    <h3 class="font-bold text-base text-slate-900">Khôi phục số liệu mặc định?</h3>
+                    <p class="text-xs text-slate-500">Toàn bộ chỉnh sửa cục bộ sẽ quay về dữ liệu gốc BCKD Khang T10/26.</p>
+                </div>
+            </div>
+            <div class="flex justify-end gap-2 pt-2">
+                <button onclick="closeResetConfirm()" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 text-xs font-semibold hover:bg-slate-200 transition">Hủy bỏ</button>
+                <button onclick="confirmResetDefault()" class="px-4 py-2 rounded-xl bg-rose-600 text-white text-xs font-bold hover:bg-rose-700 transition">Xác nhận khôi phục</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- JAVASCRIPT: STATE MANAGEMENT, REAL-TIME FORMULAS, CHARTS & APPS SCRIPT-->
+    <!-- ===================================================================== -->
+    <script>
+        const STORAGE_KEY = 'GA_BCKD_KHANG_T10_2026_V2';
+        const GS_URL_KEY = 'GA_BCKD_GS_URL_V2';
+
+        // Default accurate dataset matching BCKD Khang T10/26
+        function getDefaultState() {
+            return {
+                meta: {
+                    repName: 'Châu Hoàng Khang',
+                    market: 'Bạc Liêu / Cà Mau',
+                    period: 'Lũy kế đến T10/2026'
+                },
+                ckAgents: [
+                    { id: 'ck1', name: 'Thanh Thủy (300)', isNew: false, lk2025: 218250000, yr2025: 255120000, khT10: 35000000, khLkT10: 240000000, dk2026: 350000000, soldT10: 15170000, lk2026: 215789750, planT11: 50000000, planT12: 50000000 },
+                    { id: 'ck2', name: 'Anh Duy', isNew: false, lk2025: 45200000, yr2025: 52400000, khT10: 10000000, khLkT10: 60000000, dk2026: 100000000, soldT10: 0, lk2026: 22300000, planT11: 20000000, planT12: 25000000 },
+                    { id: 'ck3', name: 'Hồng Tươi', isNew: false, lk2025: 82450000, yr2025: 96800000, khT10: 15000000, khLkT10: 95000000, dk2026: 150000000, soldT10: 0, lk2026: 58450000, planT11: 30000000, planT12: 35000000 },
+                    { id: 'ck4', name: 'Gia Lạc', isNew: false, lk2025: 110578000, yr2025: 128244000, khT10: 20000000, khLkT10: 122490000, dk2026: 200000000, soldT10: 6500000, lk2026: 68833500, planT11: 45000000, planT12: 50000000 },
+                    { id: 'ck5', name: 'Phạm Văn Tòng', isNew: true, lk2025: 0, yr2025: 0, khT10: 10000000, khLkT10: 60000000, dk2026: 100000000, soldT10: 0, lk2026: 71400000, planT11: 15000000, planT12: 20000000 },
+                    { id: 'ck6', name: 'Nguyễn Văn Lạt', isNew: false, lk2025: 38500000, yr2025: 44000000, khT10: 0, khLkT10: 0, dk2026: 0, soldT10: 0, lk2026: 0, planT11: 0, planT12: 0 },
+                    { id: 'ck7', name: 'Phạm Văn Lượng', isNew: true, lk2025: 0, yr2025: 0, khT10: 15000000, khLkT10: 80000000, dk2026: 150000000, soldT10: 0, lk2026: 100000000, planT11: 25000000, planT12: 30000000 },
+                    { id: 'ck8', name: 'Đại Lý Mới (Dự phòng)', isNew: false, lk2025: 0, yr2025: 0, khT10: 10000000, khLkT10: 40000000, dk2026: 100000000, soldT10: 0, lk2026: 0, planT11: 30000000, planT12: 40000000 }
+                ],
+                netAgents: [
+                    { id: 'net1', name: 'Thanh Thủy (300)', net2025: 19200000, dk2026: 19200000, lk2025: 19200000, khLkT10: 19200000, soldT10: 17250000, lk2026: 37050000, planT11: 10000000, planT12: 10000000 },
+                    { id: 'net2', name: 'Anh Duy', net2025: 0, dk2026: 0, lk2025: 0, khLkT10: 0, soldT10: 0, lk2026: 6300000, planT11: 3000000, planT12: 3000000 },
+                    { id: 'net3', name: 'Gia Lạc', net2025: 50280000, dk2026: 14160000, lk2025: 50280000, khLkT10: 14160000, soldT10: 0, lk2026: 21600000, planT11: 5000000, planT12: 5000000 },
+                    { id: 'net4', name: 'Phạm Văn Tòng', net2025: 0, dk2026: 0, lk2025: 0, khLkT10: 0, soldT10: 0, lk2026: 19350000, planT11: 5000000, planT12: 5000000 },
+                    { id: 'net5', name: 'Hồng Tươi / P.V.Lượng', net2025: 0, dk2026: 0, lk2025: 0, khLkT10: 0, soldT10: 0, lk2026: 0, planT11: 4000000, planT12: 4000000 }
+                ],
+                bslAgents: [
+                    { id: 'bsl1', name: 'Thanh Thủy (300)', bsl2025: 0, dk2026: 0, lk2025: 0, khLkT10: 0, lk2026: 0, planT11: 4000000, planT12: 5000000, note: 'Đưa hàng mẫu, chào gói khuyến mãi vụ nghịch' },
+                    { id: 'bsl2', name: 'Gia Lạc', bsl2025: 0, dk2026: 0, lk2025: 0, khLkT10: 0, lk2026: 0, planT11: 3000000, planT12: 3000000, note: 'Kết hợp kỹ thuật hỗ trợ ao nuôi khách hàng lớn' },
+                    { id: 'bsl3', name: 'Phạm Văn Lượng', bsl2025: 0, dk2026: 0, lk2025: 0, khLkT10: 0, lk2026: 0, planT11: 2500000, planT12: 3500000, note: 'Đại lý mới tích cực, dễ tiếp nhận sản phẩm mới' },
+                    { id: 'bsl4', name: 'Phạm Văn Tòng', bsl2025: 0, dk2026: 0, lk2025: 0, khLkT10: 0, lk2026: 0, planT11: 2000000, planT12: 2000000, note: 'Tặng mẫu test xử lý đáy ao tôm công nghiệp' }
+                ],
+                debtRows: [
+                    { id: 'd1', name: 'Thanh Thủy (300)', dsCk: 215789750, debtCk: 83148250, dsNetBsl: 37050000, debtNetBsl: 17250000, w1: 25000000, w2: 25000000, w3: 25000000, w4: 25398250 },
+                    { id: 'd2', name: 'Anh Duy', dsCk: 22300000, debtCk: 0, dsNetBsl: 6300000, debtNetBsl: 0, w1: 0, w2: 0, w3: 0, w4: 0 },
+                    { id: 'd3', name: 'Hồng Tươi', dsCk: 58450000, debtCk: 0, dsNetBsl: 0, debtNetBsl: 0, w1: 0, w2: 0, w3: 0, w4: 0 },
+                    { id: 'd4', name: 'Gia Lạc', dsCk: 68833500, debtCk: 0, dsNetBsl: 21600000, debtNetBsl: 0, w1: 0, w2: 0, w3: 0, w4: 0 },
+                    { id: 'd5', name: 'Phạm Văn Tòng', dsCk: 71400000, debtCk: 0, dsNetBsl: 19350000, debtNetBsl: 0, w1: 0, w2: 0, w3: 0, w4: 0 },
+                    { id: 'd6', name: 'Phạm Văn Lượng', dsCk: 100000000, debtCk: 0, dsNetBsl: 0, debtNetBsl: 0, w1: 0, w2: 0, w3: 0, w4: 0 }
+                ],
+                monthlyDataset: {
+                    ALL_MARKET: {
+                        name: 'Toàn thị trường Cà Mau / Bạc Liêu',
+                        ckActual: [62400000, 128500000, 54200000, 41800000, 38650000, 82400000, 44500000, 31200000, 31553250, 21670000, 0, 0],
+                        ckPlan:   [60000000, 75000000, 65000000, 60000000, 65000000, 75000000, 62000000, 58000000, 62490000, 115000000, 215000000, 250000000],
+                        netActual:[8500000, 14200000, 6400000, 5100000, 12800000, 9600000, 4200000, 3100000, 3150000, 17250000, 0, 0],
+                        netPlan:  [3000000, 3500000, 3000000, 3000000, 3500000, 3500000, 3000000, 3000000, 3000000, 3360000, 27000000, 27000000],
+                        bslActual:[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+                        bslPlan:  [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 11500000, 13500000],
+                        notes: [
+                            'Khởi động đầu năm, mở hàng các đại lý truyền thống',
+                            'Tăng tốc mạnh đầu vụ nuôi, CK & NET đều vượt kế hoạch',
+                            'Chững nhịp sau cao điểm tháng 2, duy trì bán đều',
+                            'Tháng chững nhịp chuyển giao vụ nuôi tôm',
+                            'CK thấp điểm nhưng NET tăng mạnh nhờ đơn hàng kỹ thuật',
+                            'Bứt phá giữa năm, sức mua phục hồi tốt tại đại lý lớn',
+                            'Hạ nhiệt sau cao điểm T6, tập trung chăm sóc ao nuôi',
+                            'Vùng trũng doanh số trong năm, rà soát lại tồn kho đại lý',
+                            'Bắt đầu nhích tăng cuối quý 3, chuẩn bị vụ cuối năm',
+                            'NET bứt phá 17,25tr (Thanh Thủy); CK đạt 21,67tr',
+                            'Kế hoạch đẩy mạnh khuyến mãi & phủ hàng Basolus',
+                            'Kế hoạch nước rút về đích doanh số cuối năm 2026'
+                        ]
+                    },
+                    THANH_THUY: {
+                        name: 'Đại lý Thanh Thủy (300)',
+                        ckActual: [32100000, 85043750, 18200000, 20185000, 17490000, 49929000, 14200000, 8450000, 21472000, 21670000, 0, 0],
+                        ckPlan:   [22000000, 28000000, 22000000, 22000000, 22000000, 26000000, 22000000, 21000000, 20000000, 35000000, 50000000, 50000000],
+                        netActual:[0, 9600000, 0, 0, 10200000, 0, 0, 0, 0, 17250000, 0, 0],
+                        netPlan:  [1800000, 2000000, 1800000, 1800000, 2000000, 2000000, 1800000, 1800000, 1800000, 1400000, 10000000, 10000000],
+                        bslActual:[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+                        bslPlan:  [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4000000, 5000000],
+                        notes: [
+                            'Đơn hàng CK mở đầu năm 2026 tại Thanh Thủy (300)',
+                            'Đỉnh cao T2: CK 85,04tr + NET 9,60tr = 94,64tr',
+                            'Điều chỉnh sau đơn lớn tháng 2',
+                            'CK đạt 20.185.000 đ, thị trường chững nhẹ',
+                            'CK 17.490.000 đ + NET 10.200.000 đ = 27.690.000 đ',
+                            'Bật tăng mạnh trở lại với DS CK 49.929.000 đ',
+                            'Sức mua chậm lại sau đợt nhập hàng tháng 6',
+                            'Tháng thấp nhất năm của đại lý, giữ kết nối thường xuyên',
+                            'Hồi phục lên 21.472.000 đ (+154% so với tháng 8)',
+                            'Đạt 21.670.000 đ CK + 17.250.000 đ NET = 38.920.000 đ (+81,2% MoM)',
+                            'Mục tiêu 50tr CK + 10tr NET + 4tr BSL & thu nợ 100,4tr',
+                            'Mục tiêu 50tr CK + 10tr NET + 5tr BSL hoàn tất chỉ tiêu năm'
+                        ]
+                    },
+                    PHAM_VAN_LUONG: {
+                        name: 'Đại lý Phạm Văn Lượng (Mới)',
+                        ckActual: [0, 15000000, 12000000, 10000000, 8000000, 14000000, 12000000, 11000000, 10000000, 0, 0, 0],
+                        ckPlan:   [5000000, 8000000, 8000000, 8000000, 8000000, 9000000, 8000000, 8000000, 8000000, 15000000, 25000000, 30000000],
+                        netActual:[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+                        netPlan:  [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+                        bslActual:[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+                        bslPlan:  [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2500000, 3500000],
+                        notes: ['Tiếp cận đại lý mới', 'Phát sinh đơn hàng đầu 15tr', 'Duy trì đơn 12tr', 'Đơn đều 10tr', 'Điều chỉnh nhẹ 8tr', 'Tăng trở lại 14tr', 'Ổn định 12tr', 'Ổn định 11tr', 'Lũy kế đạt 100tr (125% KH LK T10)', 'Chưa phát sinh đơn mới T10', 'KH 25tr CK + 2,5tr BSL', 'KH 30tr CK + 3,5tr BSL']
+                    },
+                    PHAM_VAN_TONG: {
+                        name: 'Đại lý Phạm Văn Tòng (Mới)',
+                        ckActual: [8400000, 10000000, 9000000, 6000000, 7000000, 9000000, 8000000, 5000000, 7000000, 0, 0, 0],
+                        ckPlan:   [5000000, 6000000, 6000000, 6000000, 6000000, 6000000, 6000000, 6000000, 6000000, 10000000, 15000000, 20000000],
+                        netActual:[3500000, 4600000, 2400000, 2100000, 2600000, 2150000, 0, 0, 0, 0, 0, 0],
+                        netPlan:  [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 5000000, 5000000],
+                        bslActual:[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+                        bslPlan:  [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2000000, 2000000],
+                        notes: ['Mở tài khoản mới thành công', 'Tăng lên 14,6tr tổng DS', 'Duy trì nhịp đặt hàng', 'Chững nhịp đầu Q2', 'Phục hồi nhẹ CK & NET', 'Giữ nhịp 11,15tr', 'Đơn CK 8tr', 'Tháng thấp điểm', 'Lũy kế đạt 119% KH CK', 'Chưa phát sinh đơn mới T10', 'KH 15tr CK + 5tr NET + 2tr BSL', 'KH 20tr CK + 5tr NET + 2tr BSL']
+                    },
+                    GIA_LAC: {
+                        name: 'Đại lý Gia Lạc',
+                        ckActual: [11500000, 9456250, 8000000, 3615000, 3160000, 5471000, 6300000, 4791500, 3709750, 6500000, 0, 0],
+                        ckPlan:   [12000000, 13000000, 12000000, 12000000, 12000000, 13000000, 12000000, 11000000, 12490000, 20000000, 45000000, 50000000],
+                        netActual:[5000000, 0, 4000000, 3000000, 0, 7450000, 4200000, 3100000, 3150000, 0, 0, 0],
+                        netPlan:  [1200000, 1500000, 1200000, 1200000, 1500000, 1500000, 1200000, 1200000, 1200000, 1960000, 5000000, 5000000],
+                        bslActual:[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+                        bslPlan:  [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3000000, 3000000],
+                        notes: ['Bán đều CK & NET', 'Đơn CK 9,46tr', 'Có đơn NET 4tr', 'Sức mua chậm lại', 'Đơn CK 3,16tr', 'Đơn NET 7,45tr', 'Duy trì đều 10,5tr', 'Nhịp bán chậm cuối hè', 'Đơn CK 3,71tr + NET 3,15tr', 'CK tăng lên 6,50tr (+75,2% MoM)', 'KH 45tr CK + 5tr NET + 3tr BSL', 'KH 50tr CK + 5tr NET + 3tr BSL']
+                    },
+                    HONG_TUOI: {
+                        name: 'Đại lý Hồng Tươi',
+                        ckActual: [10400000, 9000000, 7000000, 2000000, 2000000, 4000000, 4000000, 2000000, 16050000, 0, 0, 0],
+                        ckPlan:   [9000000, 10000000, 9000000, 9000000, 10000000, 10000000, 9000000, 9000000, 10000000, 15000000, 30000000, 35000000],
+                        netActual:[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+                        netPlan:  [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+                        bslActual:[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+                        bslPlan:  [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+                        notes: ['Đặt hàng ổn định 10,4tr', 'Giữ nhịp 9tr', 'Giảm nhẹ còn 7tr', 'Chững đơn 2tr', 'Duy trì 2tr', 'Nhích lên 4tr', 'Giữ mức 4tr', 'Đơn hàng 2tr', 'Bật tăng mạnh 16,05tr', 'Tạm nghỉ đặt hàng T10', 'KH đẩy mạnh lên 30tr', 'KH cao điểm 35tr']
+                    },
+                    ANH_DUY: {
+                        name: 'Đại lý Anh Duy',
+                        ckActual: [0, 0, 0, 0, 0, 0, 0, 0, 22300000, 0, 0, 0],
+                        ckPlan:   [5000000, 6000000, 8000000, 5000000, 7000000, 11000000, 5000000, 3000000, 0, 10000000, 20000000, 25000000],
+                        netActual:[0, 0, 0, 0, 0, 0, 0, 0, 6300000, 0, 0, 0],
+                        netPlan:  [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3000000, 3000000],
+                        bslActual:[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+                        bslPlan:  [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+                        notes: ['Chưa phát sinh đơn', 'Chưa phát sinh đơn', 'Chưa phát sinh đơn', 'Chưa phát sinh đơn', 'Chưa phát sinh đơn', 'Chưa phát sinh đơn', 'Chưa phát sinh đơn', 'Chưa phát sinh đơn', 'Bùng nổ đơn hàng: 22,3tr CK + 6,3tr NET', 'Đang tiêu thụ hàng T9', 'KH 20tr CK + 3tr NET', 'KH 25tr CK + 3tr NET']
+                    }
+                }
+            };
+        }
+
+        let appState = loadAppState();
+        let isEditMode = false;
+        let currentGroupFilter = 'ALL';
+        let currentAgentFilter = 'ALL_MARKET';
+
+        let barComparisonChartInstance = null;
+        let doughnutShareChartInstance = null;
+        let monthlyComboChartInstance = null;
+
+        function loadAppState() {
+            try {
+                const saved = localStorage.getItem(STORAGE_KEY);
+                if (saved) {
+                    const parsed = JSON.parse(saved);
+                    if (parsed && parsed.ckAgents && parsed.netAgents) return parsed;
+                }
+            } catch (e) {
+                console.warn('Could not load saved state:', e);
+            }
+            return getDefaultState();
+        }
+
+        function persistAppState() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+            } catch (e) {
+                console.warn('Could not save state:', e);
+            }
+        }
+
+        // Formatting Utilities
+        function parseVNNumber(str) {
+            if (typeof str === 'number') return isNaN(str) ? 0 : str;
+            if (!str) return 0;
+            const cleaned = str.toString().replace(/[^\d-]/g, '');
+            const num = parseInt(cleaned, 10);
+            return isNaN(num) ? 0 : num;
+        }
+
+        function formatVNNumber(num) {
+            if (!num || num === 0) return '0';
+            const isNeg = num < 0;
+            const absStr = Math.abs(Math.round(num)).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+            return isNeg ? `(${absStr})` : absStr;
+        }
+
+        function formatPct(numerator, denominator) {
+            if (!denominator || denominator <= 0) return '-';
+            return ((numerator / denominator) * 100).toFixed(1).replace('.', ',') + '%';
+        }
+
+        // Toast Notification
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const colors = {
+                success: 'bg-emerald-900 text-white border-emerald-500',
+                info: 'bg-slate-800 text-white border-slate-500',
+                error: 'bg-rose-900 text-white border-rose-500'
+            };
+            const el = document.createElement('div');
+            el.className = `${colors[type] || colors.info} border-l-4 px-4 py-3 rounded-xl shadow-lg text-xs font-medium pointer-events-auto transition-all duration-300`;
+            el.innerText = message;
+            container.appendChild(el);
+            setTimeout(() => {
+                el.style.opacity = '0';
+                setTimeout(() => el.remove(), 300);
+            }, 3500);
+        }
+
+        // Toggle Global Edit Mode
+        function toggleEditMode() {
+            isEditMode = !isEditMode;
+            document.body.classList.toggle('edit-mode-active', isEditMode);
+
+            const btn = document.getElementById('btn-toggle-edit');
+            const btnText = document.getElementById('btn-edit-text');
+            const banner = document.getElementById('edit-mode-banner');
+
+            if (isEditMode) {
+                btn.className = 'inline-flex items-center gap-1.5 px-3 py-2 text-xs font-bold rounded-xl bg-amber-400 text-slate-950 hover:bg-amber-300 transition shadow-sm';
+                btnText.innerText = 'Xong Chỉnh Sửa';
+                banner.classList.remove('hidden');
+                showToast('Đã bật chế độ chỉnh sửa trực tiếp toàn bộ bảng!', 'info');
+            } else {
+                btn.className = 'inline-flex items-center gap-1.5 px-3 py-2 text-xs font-bold rounded-xl border border-amber-300 bg-amber-50 text-amber-800 hover:bg-amber-100 transition shadow-sm';
+                btnText.innerText = 'Bật Chỉnh Sửa Toàn Bộ';
+                banner.classList.add('hidden');
+                showToast('Đã lưu tất cả thay đổi vào bộ nhớ trình duyệt.', 'success');
+            }
+            renderAll();
+        }
+
+        // =========================================================================
+        // RENDER ALL TABLES & DYNAMIC CALCULATIONS
+        // =========================================================================
+        function renderAll() {
+            renderCkTables();
+            renderNetTables();
+            renderBslTables();
+            renderDebtTable();
+            updateAllKpisAndCharts();
+            setMonthlyFilter(currentGroupFilter, currentAgentFilter);
+            lucide.createIcons();
+        }
+
+        // 1. Render CK Tables (Bảng 1 & Bảng 2)
+        function renderCkTables() {
+            const tbody1 = document.getElementById('tbody-ck-sales');
+            const tfoot1 = document.getElementById('tfoot-ck-sales');
+            const tbody2 = document.getElementById('tbody-ck-plan');
+            const tfoot2 = document.getElementById('tfoot-ck-plan');
+
+            tbody1.innerHTML = '';
+            tbody2.innerHTML = '';
+
+            let sumLk25 = 0, sumYr25 = 0, sumKhT10 = 0, sumKhLkT10 = 0, sumDk26 = 0, sumSoldT10 = 0, sumLk26 = 0, sumRem = 0;
+            let sumP11 = 0, sumP12 = 0, sumForecast = 0;
+
+            const editAttr = isEditMode ? 'contenteditable="true"' : '';
+
+            appState.ckAgents.forEach((ag, idx) => {
+                const rem = ag.dk2026 - ag.lk2026;
+                const forecast = ag.lk2026 + ag.planT11 + ag.planT12;
+                const diffDk = ag.dk2026 - forecast;
+
+                sumLk25 += ag.lk2025;
+                sumYr25 += ag.yr2025;
+                sumKhT10 += ag.khT10;
+                sumKhLkT10 += ag.khLkT10;
+                sumDk26 += ag.dk2026;
+                sumSoldT10 += ag.soldT10;
+                sumLk26 += ag.lk2026;
+                sumRem += rem;
+                sumP11 += ag.planT11;
+                sumP12 += ag.planT12;
+                sumForecast += forecast;
+
+                // Row Bảng 1
+                const tr1 = document.createElement('tr');
+                tr1.className = 'hover:bg-slate-50';
+                tr1.innerHTML = `
+                    <td class="py-2.5 px-3 font-bold text-slate-800 border-r">
+                        <span ${editAttr} class="cell-editable" onblur="updateCkField(${idx}, 'name', this.innerText, true)">${ag.name}</span>
+                        ${ag.isNew ? '<span class="ml-1 text-[10px] bg-emerald-100 text-emerald-800 px-1 rounded">Mới</span>' : ''}
+                    </td>
+                    <td class="py-2.5 px-2.5 text-right border-r"><span ${editAttr} class="cell-editable" onblur="updateCkField(${idx}, 'lk2025', this.innerText)">${formatVNNumber(ag.lk2025)}</span></td>
+                    <td class="py-2.5 px-2.5 text-right border-r"><span ${editAttr} class="cell-editable" onblur="updateCkField(${idx}, 'yr2025', this.innerText)">${formatVNNumber(ag.yr2025)}</span></td>
+                    <td class="py-2.5 px-2.5 text-right border-r"><span ${editAttr} class="cell-editable" onblur="updateCkField(${idx}, 'khT10', this.innerText)">${formatVNNumber(ag.khT10)}</span></td>
+                    <td class="py-2.5 px-2.5 text-right border-r"><span ${editAttr} class="cell-editable" onblur="updateCkField(${idx}, 'khLkT10', this.innerText)">${formatVNNumber(ag.khLkT10)}</span></td>
+                    <td class="py-2.5 px-2.5 text-right border-r font-medium"><span ${editAttr} class="cell-editable" onblur="updateCkField(${idx}, 'dk2026', this.innerText)">${formatVNNumber(ag.dk2026)}</span></td>
+                    <td class="py-2.5 px-2.5 text-right border-r bg-amber-50/40 font-semibold"><span ${editAttr} class="cell-editable" onblur="updateCkField(${idx}, 'soldT10', this.innerText)">${formatVNNumber(ag.soldT10)}</span></td>
+                    <td class="py-2.5 px-2.5 text-right border-r bg-emerald-50/40 font-bold text-green-brand"><span ${editAttr} class="cell-editable" onblur="updateCkField(${idx}, 'lk2026', this.innerText)">${formatVNNumber(ag.lk2026)}</span></td>
+                    <td class="py-2.5 px-2 text-center border-r">${ag.isNew ? '<span class="text-emerald-600 font-semibold">Mới</span>' : formatPct(ag.lk2026, ag.lk2025)}</td>
+                    <td class="py-2.5 px-2 text-center border-r font-semibold">${formatPct(ag.lk2026, ag.khLkT10)}</td>
+                    <td class="py-2.5 px-2 text-center border-r">${formatPct(ag.lk2026, ag.yr2025)}</td>
+                    <td class="py-2.5 px-2 text-center border-r font-semibold">${formatPct(ag.lk2026, ag.dk2026)}</td>
+                    <td class="py-2.5 px-3 text-right font-medium ${rem <= 0 ? 'text-emerald-600' : 'text-rose-600'}">${formatVNNumber(rem)}</td>
+                    <td class="edit-only-col py-2.5 px-2 text-center">
+                        <button onclick="deleteAgentRow('ck', ${idx})" class="text-rose-500 hover:text-rose-700 font-bold px-1.5 py-0.5 rounded hover:bg-rose-50">✕</button>
+                    </td>
+                `;
+                tbody1.appendChild(tr1);
+
+                // Row Bảng 2
+                const tr2 = document.createElement('tr');
+                tr2.className = 'hover:bg-slate-50';
+                tr2.innerHTML = `
+                    <td class="py-2.5 px-4 font-bold text-slate-800 border-r">${ag.name}</td>
+                    <td class="py-2.5 px-3 text-right border-r">${formatVNNumber(ag.dk2026)}</td>
+                    <td class="py-2.5 px-3 text-right border-r">${formatVNNumber(ag.lk2026)}</td>
+                    <td class="py-2.5 px-3 text-right border-r"><span contenteditable="true" class="cell-plan-always" onblur="updateCkField(${idx}, 'planT11', this.innerText)">${formatVNNumber(ag.planT11)}</span></td>
+                    <td class="py-2.5 px-3 text-right border-r"><span contenteditable="true" class="cell-plan-always" onblur="updateCkField(${idx}, 'planT12', this.innerText)">${formatVNNumber(ag.planT12)}</span></td>
+                    <td class="py-2.5 px-3 text-right border-r font-bold text-green-brand">${formatVNNumber(forecast)}</td>
+                    <td class="py-2.5 px-4 text-right font-semibold ${diffDk <= 0 ? 'text-emerald-600' : 'text-rose-600'}">${formatVNNumber(diffDk)}</td>
+                `;
+                tbody2.appendChild(tr2);
+            });
+
+            tfoot1.innerHTML = `
+                <tr class="bg-red-50/80 font-extrabold text-red-700 border-t-2 border-red-200">
+                    <td class="py-3 px-3 border-r">TỔNG CỘNG</td>
+                    <td class="py-3 px-2.5 text-right border-r">${formatVNNumber(sumLk25)}</td>
+                    <td class="py-3 px-2.5 text-right border-r">${formatVNNumber(sumYr25)}</td>
+                    <td class="py-3 px-2.5 text-right border-r">${formatVNNumber(sumKhT10)}</td>
+                    <td class="py-3 px-2.5 text-right border-r">${formatVNNumber(sumKhLkT10)}</td>
+                    <td class="py-3 px-2.5 text-right border-r">${formatVNNumber(sumDk26)}</td>
+                    <td class="py-3 px-2.5 text-right border-r">${formatVNNumber(sumSoldT10)}</td>
+                    <td class="py-3 px-2.5 text-right border-r text-green-brand">${formatVNNumber(sumLk26)}</td>
+                    <td class="py-3 px-2 text-center border-r text-emerald-700">${formatPct(sumLk26, sumLk25)}</td>
+                    <td class="py-3 px-2 text-center border-r">${formatPct(sumLk26, sumKhLkT10)}</td>
+                    <td class="py-3 px-2 text-center border-r">${formatPct(sumLk26, sumYr25)}</td>
+                    <td class="py-3 px-2 text-center border-r">${formatPct(sumLk26, sumDk26)}</td>
+                    <td class="py-3 px-3 text-right">${formatVNNumber(sumRem)}</td>
+                    <td class="edit-only-col"></td>
+                </tr>
+            `;
+
+            const totalDiffDk = sumDk26 - sumForecast;
+            tfoot2.innerHTML = `
+                <tr class="bg-red-50/80 font-extrabold text-red-700 border-t-2 border-red-200">
+                    <td class="py-3 px-4 border-r">TỔNG CỘNG</td>
+                    <td class="py-3 px-3 text-right border-r">${formatVNNumber(sumDk26)}</td>
+                    <td class="py-3 px-3 text-right border-r">${formatVNNumber(sumLk26)}</td>
+                    <td class="py-3 px-3 text-right border-r">${formatVNNumber(sumP11)}</td>
+                    <td class="py-3 px-3 text-right border-r">${formatVNNumber(sumP12)}</td>
+                    <td class="py-3 px-3 text-right border-r text-green-brand">${formatVNNumber(sumForecast)}</td>
+                    <td class="py-3 px-4 text-right">${formatVNNumber(totalDiffDk)}</td>
+                </tr>
+            `;
+        }
+
+        function updateCkField(idx, field, rawVal, isString = false) {
+            appState.ckAgents[idx][field] = isString ? rawVal.trim() : parseVNNumber(rawVal);
+            persistAppState();
+            renderAll();
+        }
+
+        // 2. Render NET Tables (Bảng 3 & Bảng 4)
+        function renderNetTables() {
+            const tbody3 = document.getElementById('tbody-net-sales');
+            const tfoot3 = document.getElementById('tfoot-net-sales');
+            const tbody4 = document.getElementById('tbody-net-plan');
+            const tfoot4 = document.getElementById('tfoot-net-plan');
+
+            tbody3.innerHTML = '';
+            tbody4.innerHTML = '';
+
+            let sumNet25 = 0, sumDk26 = 0, sumLk25 = 0, sumKhLkT10 = 0, sumSoldT10 = 0, sumLk26 = 0, sumRem = 0;
+            let sumP11 = 0, sumP12 = 0, sumForecast = 0;
+            const editAttr = isEditMode ? 'contenteditable="true"' : '';
+
+            appState.netAgents.forEach((ag, idx) => {
+                const rem = ag.dk2026 - ag.lk2026;
+                const forecast = ag.lk2026 + ag.planT11 + ag.planT12;
+                const diffDk = ag.dk2026 - forecast;
+
+                sumNet25 += ag.net2025;
+                sumDk26 += ag.dk2026;
+                sumLk25 += ag.lk2025;
+                sumKhLkT10 += ag.khLkT10;
+                sumSoldT10 += ag.soldT10;
+                sumLk26 += ag.lk2026;
+                sumRem += rem;
+                sumP11 += ag.planT11;
+                sumP12 += ag.planT12;
+                sumForecast += forecast;
+
+                const tr3 = document.createElement('tr');
+                tr3.className = 'hover:bg-slate-50';
+                tr3.innerHTML = `
+                    <td class="py-2.5 px-3 font-bold text-slate-800 border-r">
+                        <span ${editAttr} class="cell-editable" onblur="updateNetField(${idx}, 'name', this.innerText, true)">${ag.name}</span>
+                    </td>
+                    <td class="py-2.5 px-2.5 text-right border-r"><span ${editAttr} class="cell-editable" onblur="updateNetField(${idx}, 'net2025', this.innerText)">${formatVNNumber(ag.net2025)}</span></td>
+                    <td class="py-2.5 px-2.5 text-right border-r"><span ${editAttr} class="cell-editable" onblur="updateNetField(${idx}, 'dk2026', this.innerText)">${formatVNNumber(ag.dk2026)}</span></td>
+                    <td class="py-2.5 px-2.5 text-right border-r"><span ${editAttr} class="cell-editable" onblur="updateNetField(${idx}, 'lk2025', this.innerText)">${formatVNNumber(ag.lk2025)}</span></td>
+                    <td class="py-2.5 px-2.5 text-right border-r"><span ${editAttr} class="cell-editable" onblur="updateNetField(${idx}, 'khLkT10', this.innerText)">${formatVNNumber(ag.khLkT10)}</span></td>
+                    <td class="py-2.5 px-2.5 text-right border-r bg-amber-50/40 font-semibold"><span ${editAttr} class="cell-editable" onblur="updateNetField(${idx}, 'soldT10', this.innerText)">${formatVNNumber(ag.soldT10)}</span></td>
+                    <td class="py-2.5 px-2.5 text-right border-r bg-teal-50/50 font-bold text-teal-700"><span ${editAttr} class="cell-editable" onblur="updateNetField(${idx}, 'lk2026', this.innerText)">${formatVNNumber(ag.lk2026)}</span></td>
+                    <td class="py-2.5 px-2 text-center border-r font-bold text-emerald-600">${ag.dk2026 > 0 ? formatPct(ag.lk2026, ag.dk2026) : (ag.lk2026 > 0 ? 'Vượt' : '-')}</td>
+                    <td class="py-2.5 px-3 text-right font-medium ${rem <= 0 ? 'text-emerald-600' : 'text-rose-600'}">${formatVNNumber(rem)}</td>
+                    <td class="edit-only-col py-2.5 px-2 text-center">
+                        <button onclick="deleteAgentRow('net', ${idx})" class="text-rose-500 hover:text-rose-700 font-bold px-1.5 py-0.5 rounded hover:bg-rose-50">✕</button>
+                    </td>
+                `;
+                tbody3.appendChild(tr3);
+
+                const tr4 = document.createElement('tr');
+                tr4.className = 'hover:bg-slate-50';
+                tr4.innerHTML = `
+                    <td class="py-2.5 px-4 font-bold text-slate-800 border-r">${ag.name}</td>
+                    <td class="py-2.5 px-3 text-right border-r">${formatVNNumber(ag.dk2026)}</td>
+                    <td class="py-2.5 px-3 text-right border-r">${formatVNNumber(ag.lk2026)}</td>
+                    <td class="py-2.5 px-3 text-right border-r"><span contenteditable="true" class="cell-plan-always" onblur="updateNetField(${idx}, 'planT11', this.innerText)">${formatVNNumber(ag.planT11)}</span></td>
+                    <td class="py-2.5 px-3 text-right border-r"><span contenteditable="true" class="cell-plan-always" onblur="updateNetField(${idx}, 'planT12', this.innerText)">${formatVNNumber(ag.planT12)}</span></td>
+                    <td class="py-2.5 px-3 text-right border-r font-bold text-teal-700">${formatVNNumber(forecast)}</td>
+                    <td class="py-2.5 px-4 text-right font-semibold ${diffDk <= 0 ? 'text-emerald-600' : 'text-rose-600'}">${formatVNNumber(diffDk)}</td>
+                `;
+                tbody4.appendChild(tr4);
+            });
+
+            tfoot3.innerHTML = `
+                <tr class="bg-red-50/80 font-extrabold text-red-700 border-t-2 border-red-200">
+                    <td class="py-3 px-3 border-r">TỔNG CỘNG NET</td>
+                    <td class="py-3 px-2.5 text-right border-r">${formatVNNumber(sumNet25)}</td>
+                    <td class="py-3 px-2.5 text-right border-r">${formatVNNumber(sumDk26)}</td>
+                    <td class="py-3 px-2.5 text-right border-r">${formatVNNumber(sumLk25)}</td>
+                    <td class="py-3 px-2.5 text-right border-r">${formatVNNumber(sumKhLkT10)}</td>
+                    <td class="py-3 px-2.5 text-right border-r">${formatVNNumber(sumSoldT10)}</td>
+                    <td class="py-3 px-2.5 text-right border-r text-teal-800">${formatVNNumber(sumLk26)}</td>
+                    <td class="py-3 px-2 text-center border-r text-emerald-700">${formatPct(sumLk26, sumDk26)}</td>
+                    <td class="py-3 px-3 text-right">${formatVNNumber(sumRem)}</td>
+                    <td class="edit-only-col"></td>
+                </tr>
+            `;
+
+            tfoot4.innerHTML = `
+                <tr class="bg-red-50/80 font-extrabold text-red-700 border-t-2 border-red-200">
+                    <td class="py-3 px-4 border-r">TỔNG CỘNG</td>
+                    <td class="py-3 px-3 text-right border-r">${formatVNNumber(sumDk26)}</td>
+                    <td class="py-3 px-3 text-right border-r">${formatVNNumber(sumLk26)}</td>
+                    <td class="py-3 px-3 text-right border-r">${formatVNNumber(sumP11)}</td>
+                    <td class="py-3 px-3 text-right border-r">${formatVNNumber(sumP12)}</td>
+                    <td class="py-3 px-3 text-right border-r text-teal-800">${formatVNNumber(sumForecast)}</td>
+                    <td class="py-3 px-4 text-right">${formatVNNumber(sumDk26 - sumForecast)}</td>
+                </tr>
+            `;
+        }
+
+        function updateNetField(idx, field, rawVal, isString = false) {
+            appState.netAgents[idx][field] = isString ? rawVal.trim() : parseVNNumber(rawVal);
+            persistAppState();
+            renderAll();
+        }
+
+        // 3. Render BSL Tables (Bảng 5 & Bảng 6)
+        function renderBslTables() {
+            const tbody5 = document.getElementById('tbody-bsl-sales');
+            const tfoot5 = document.getElementById('tfoot-bsl-sales');
+            const tbody6 = document.getElementById('tbody-bsl-plan');
+            const tfoot6 = document.getElementById('tfoot-bsl-plan');
+
+            tbody5.innerHTML = '';
+            tbody6.innerHTML = '';
+
+            let sumBsl25 = 0, sumDk26 = 0, sumLk25 = 0, sumKhLkT10 = 0, sumLk26 = 0, sumRem = 0;
+            let sumP11 = 0, sumP12 = 0, sumForecast = 0;
+            const editAttr = isEditMode ? 'contenteditable="true"' : '';
+
+            appState.bslAgents.forEach((ag, idx) => {
+                const rem = ag.dk2026 - ag.lk2026;
+                const forecast = ag.lk2026 + ag.planT11 + ag.planT12;
+                const diffDk = ag.dk2026 - forecast;
+
+                sumBsl25 += ag.bsl2025;
+                sumDk26 += ag.dk2026;
+                sumLk25 += ag.lk2025;
+                sumKhLkT10 += ag.khLkT10;
+                sumLk26 += ag.lk2026;
+                sumRem += rem;
+                sumP11 += ag.planT11;
+                sumP12 += ag.planT12;
+                sumForecast += forecast;
+
+                const tr5 = document.createElement('tr');
+                tr5.className = 'hover:bg-slate-50';
+                tr5.innerHTML = `
+                    <td class="py-2.5 px-3 font-bold text-slate-800 border-r">
+                        <span ${editAttr} class="cell-editable" onblur="updateBslField(${idx}, 'name', this.innerText, true)">${ag.name}</span>
+                    </td>
+                    <td class="py-2.5 px-2.5 text-right border-r"><span ${editAttr} class="cell-editable" onblur="updateBslField(${idx}, 'bsl2025', this.innerText)">${formatVNNumber(ag.bsl2025)}</span></td>
+                    <td class="py-2.5 px-2.5 text-right border-r"><span ${editAttr} class="cell-editable" onblur="updateBslField(${idx}, 'dk2026', this.innerText)">${formatVNNumber(ag.dk2026)}</span></td>
+                    <td class="py-2.5 px-2.5 text-right border-r"><span ${editAttr} class="cell-editable" onblur="updateBslField(${idx}, 'lk2025', this.innerText)">${formatVNNumber(ag.lk2025)}</span></td>
+                    <td class="py-2.5 px-2.5 text-right border-r"><span ${editAttr} class="cell-editable" onblur="updateBslField(${idx}, 'khLkT10', this.innerText)">${formatVNNumber(ag.khLkT10)}</span></td>
+                    <td class="py-2.5 px-2.5 text-right border-r bg-blue-50/50 font-bold text-blue-700"><span ${editAttr} class="cell-editable" onblur="updateBslField(${idx}, 'lk2026', this.innerText)">${formatVNNumber(ag.lk2026)}</span></td>
+                    <td class="py-2.5 px-3 text-right font-medium ${rem <= 0 ? 'text-emerald-600' : 'text-rose-600'}">${formatVNNumber(rem)}</td>
+                    <td class="py-2.5 px-4 border-l text-slate-600"><span ${editAttr} class="cell-editable" onblur="updateBslField(${idx}, 'note', this.innerText, true)">${ag.note || ''}</span></td>
+                    <td class="edit-only-col py-2.5 px-2 text-center">
+                        <button onclick="deleteAgentRow('bsl', ${idx})" class="text-rose-500 hover:text-rose-700 font-bold px-1.5 py-0.5 rounded hover:bg-rose-50">✕</button>
+                    </td>
+                `;
+                tbody5.appendChild(tr5);
+
+                const tr6 = document.createElement('tr');
+                tr6.className = 'hover:bg-slate-50';
+                tr6.innerHTML = `
+                    <td class="py-2.5 px-4 font-bold text-slate-800 border-r">${ag.name}</td>
+                    <td class="py-2.5 px-3 text-right border-r">${formatVNNumber(ag.dk2026)}</td>
+                    <td class="py-2.5 px-3 text-right border-r">${formatVNNumber(ag.lk2026)}</td>
+                    <td class="py-2.5 px-3 text-right border-r"><span contenteditable="true" class="cell-plan-always" onblur="updateBslField(${idx}, 'planT11', this.innerText)">${formatVNNumber(ag.planT11)}</span></td>
+                    <td class="py-2.5 px-3 text-right border-r"><span contenteditable="true" class="cell-plan-always" onblur="updateBslField(${idx}, 'planT12', this.innerText)">${formatVNNumber(ag.planT12)}</span></td>
+                    <td class="py-2.5 px-3 text-right border-r font-bold text-blue-700">${formatVNNumber(forecast)}</td>
+                    <td class="py-2.5 px-4 text-right font-semibold ${diffDk <= 0 ? 'text-emerald-600' : 'text-rose-600'}">${formatVNNumber(diffDk)}</td>
+                `;
+                tbody6.appendChild(tr6);
+            });
+
+            tfoot5.innerHTML = `
+                <tr class="bg-red-50/80 font-extrabold text-red-700 border-t-2 border-red-200">
+                    <td class="py-3 px-3 border-r">TỔNG CỘNG BSL</td>
+                    <td class="py-3 px-2.5 text-right border-r">${formatVNNumber(sumBsl25)}</td>
+                    <td class="py-3 px-2.5 text-right border-r">${formatVNNumber(sumDk26)}</td>
+                    <td class="py-3 px-2.5 text-right border-r">${formatVNNumber(sumLk25)}</td>
+                    <td class="py-3 px-2.5 text-right border-r">${formatVNNumber(sumKhLkT10)}</td>
+                    <td class="py-3 px-2.5 text-right border-r text-blue-800">${formatVNNumber(sumLk26)}</td>
+                    <td class="py-3 px-3 text-right">${formatVNNumber(sumRem)}</td>
+                    <td class="py-3 px-4 border-l text-slate-700 font-semibold">Đang đẩy mạnh độ phủ điểm bán</td>
+                    <td class="edit-only-col"></td>
+                </tr>
+            `;
+
+            tfoot6.innerHTML = `
+                <tr class="bg-red-50/80 font-extrabold text-red-700 border-t-2 border-red-200">
+                    <td class="py-3 px-4 border-r">TỔNG CỘNG</td>
+                    <td class="py-3 px-3 text-right border-r">${formatVNNumber(sumDk26)}</td>
+                    <td class="py-3 px-3 text-right border-r">${formatVNNumber(sumLk26)}</td>
+                    <td class="py-3 px-3 text-right border-r">${formatVNNumber(sumP11)}</td>
+                    <td class="py-3 px-3 text-right border-r">${formatVNNumber(sumP12)}</td>
+                    <td class="py-3 px-3 text-right border-r text-blue-800">${formatVNNumber(sumForecast)}</td>
+                    <td class="py-3 px-4 text-right">${formatVNNumber(sumDk26 - sumForecast)}</td>
+                </tr>
+            `;
+        }
+
+        function updateBslField(idx, field, rawVal, isString = false) {
+            appState.bslAgents[idx][field] = isString ? rawVal.trim() : parseVNNumber(rawVal);
+            persistAppState();
+            renderAll();
+        }
+
+        // 4. Render Debt Table (Bảng 7)
+        function renderDebtTable() {
+            const tbody = document.getElementById('tbody-debt');
+            const tfoot = document.getElementById('tfoot-debt');
+            tbody.innerHTML = '';
+
+            let sDsCk = 0, sDebtCk = 0, sDsNet = 0, sDebtNet = 0, sW1 = 0, sW2 = 0, sW3 = 0, sW4 = 0, sCollect = 0, sRemDebt = 0;
+            const editAttr = isEditMode ? 'contenteditable="true"' : '';
+
+            appState.debtRows.forEach((row, idx) => {
+                const totalRowDebt = row.debtCk + row.debtNetBsl;
+                const totalCollect = row.w1 + row.w2 + row.w3 + row.w4;
+                const remDebt = totalRowDebt - totalCollect;
+
+                sDsCk += row.dsCk;
+                sDebtCk += row.debtCk;
+                sDsNet += row.dsNetBsl;
+                sDebtNet += row.debtNetBsl;
+                sW1 += row.w1;
+                sW2 += row.w2;
+                sW3 += row.w3;
+                sW4 += row.w4;
+                sCollect += totalCollect;
+                sRemDebt += remDebt;
+
+                const tr = document.createElement('tr');
+                tr.className = 'hover:bg-slate-50';
+                tr.innerHTML = `
+                    <td class="py-2.5 px-2.5 text-center border-r font-medium">${idx + 1}</td>
+                    <td class="py-2.5 px-3 font-bold text-slate-800 border-r">
+                        <span ${editAttr} class="cell-editable" onblur="updateDebtField(${idx}, 'name', this.innerText, true)">${row.name}</span>
+                    </td>
+                    <td class="py-2.5 px-2.5 text-right border-r"><span ${editAttr} class="cell-editable" onblur="updateDebtField(${idx}, 'dsCk', this.innerText)">${formatVNNumber(row.dsCk)}</span></td>
+                    <td class="py-2.5 px-2.5 text-right border-r font-bold ${row.debtCk > 0 ? 'text-rose-600' : 'text-slate-500'}"><span ${editAttr} class="cell-editable" onblur="updateDebtField(${idx}, 'debtCk', this.innerText)">${formatVNNumber(row.debtCk)}</span></td>
+                    <td class="py-2.5 px-2.5 text-right border-r"><span ${editAttr} class="cell-editable" onblur="updateDebtField(${idx}, 'dsNetBsl', this.innerText)">${formatVNNumber(row.dsNetBsl)}</span></td>
+                    <td class="py-2.5 px-2.5 text-right border-r font-bold ${row.debtNetBsl > 0 ? 'text-rose-600' : 'text-slate-500'}"><span ${editAttr} class="cell-editable" onblur="updateDebtField(${idx}, 'debtNetBsl', this.innerText)">${formatVNNumber(row.debtNetBsl)}</span></td>
+                    <td class="py-2.5 px-2 text-right border-r"><span contenteditable="true" class="cell-plan-always" onblur="updateDebtField(${idx}, 'w1', this.innerText)">${formatVNNumber(row.w1)}</span></td>
+                    <td class="py-2.5 px-2 text-right border-r"><span contenteditable="true" class="cell-plan-always" onblur="updateDebtField(${idx}, 'w2', this.innerText)">${formatVNNumber(row.w2)}</span></td>
+                    <td class="py-2.5 px-2 text-right border-r"><span contenteditable="true" class="cell-plan-always" onblur="updateDebtField(${idx}, 'w3', this.innerText)">${formatVNNumber(row.w3)}</span></td>
+                    <td class="py-2.5 px-2 text-right border-r"><span contenteditable="true" class="cell-plan-always" onblur="updateDebtField(${idx}, 'w4', this.innerText)">${formatVNNumber(row.w4)}</span></td>
+                    <td class="py-2.5 px-2.5 text-right border-r font-bold ${totalCollect > 0 ? 'text-green-brand' : 'text-slate-500'}">${formatVNNumber(totalCollect)}</td>
+                    <td class="py-2.5 px-2.5 text-right font-bold ${remDebt > 0 ? 'text-rose-600' : 'text-emerald-600'}">${formatVNNumber(remDebt)}</td>
+                    <td class="edit-only-col py-2.5 px-2 text-center">
+                        <button onclick="deleteAgentRow('debt', ${idx})" class="text-rose-500 hover:text-rose-700 font-bold px-1.5 py-0.5 rounded hover:bg-rose-50">✕</button>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+
+            tfoot.innerHTML = `
+                <tr class="bg-emerald-100/90 font-extrabold text-slate-900 border-t-2 border-emerald-400">
+                    <td colspan="2" class="py-3 px-3 border-r text-center">TỔNG CỘNG</td>
+                    <td class="py-3 px-2.5 text-right border-r">${formatVNNumber(sDsCk)}</td>
+                    <td class="py-3 px-2.5 text-right border-r text-rose-700">${formatVNNumber(sDebtCk)}</td>
+                    <td class="py-3 px-2.5 text-right border-r">${formatVNNumber(sDsNet)}</td>
+                    <td class="py-3 px-2.5 text-right border-r text-rose-700">${formatVNNumber(sDebtNet)}</td>
+                    <td class="py-3 px-2 text-right border-r">${formatVNNumber(sW1)}</td>
+                    <td class="py-3 px-2 text-right border-r">${formatVNNumber(sW2)}</td>
+                    <td class="py-3 px-2 text-right border-r">${formatVNNumber(sW3)}</td>
+                    <td class="py-3 px-2 text-right border-r">${formatVNNumber(sW4)}</td>
+                    <td class="py-3 px-2.5 text-right border-r text-green-brand">${formatVNNumber(sCollect)}</td>
+                    <td class="py-3 px-2.5 text-right text-rose-700">${formatVNNumber(sRemDebt)}</td>
+                    <td class="edit-only-col"></td>
+                </tr>
+            `;
+        }
+
+        function updateDebtField(idx, field, rawVal, isString = false) {
+            appState.debtRows[idx][field] = isString ? rawVal.trim() : parseVNNumber(rawVal);
+            persistAppState();
+            renderAll();
+        }
+
+        // Add / Delete Agent Rows
+        function addAgentRow(type) {
+            if (type === 'ck') {
+                appState.ckAgents.push({
+                    id: 'ck_' + Date.now(), name: 'Đại Lý Mới', isNew: true,
+                    lk2025: 0, yr2025: 0, khT10: 0, khLkT10: 0, dk2026: 50000000,
+                    soldT10: 0, lk2026: 0, planT11: 15000000, planT12: 20000000
+                });
+            } else if (type === 'net') {
+                appState.netAgents.push({
+                    id: 'net_' + Date.now(), name: 'Đại Lý Mới',
+                    net2025: 0, dk2026: 10000000, lk2025: 0, khLkT10: 0,
+                    soldT10: 0, lk2026: 0, planT11: 3000000, planT12: 3000000
+                });
+            } else if (type === 'bsl') {
+                appState.bslAgents.push({
+                    id: 'bsl_' + Date.now(), name: 'Đại Lý Mới',
+                    bsl2025: 0, dk2026: 0, lk2025: 0, khLkT10: 0,
+                    lk2026: 0, planT11: 2000000, planT12: 2000000, note: 'Triển khai điểm bán mới'
+                });
+            } else if (type === 'debt') {
+                appState.debtRows.push({
+                    id: 'd_' + Date.now(), name: 'Đại Lý Mới',
+                    dsCk: 0, debtCk: 0, dsNetBsl: 0, debtNetBsl: 0,
+                    w1: 0, w2: 0, w3: 0, w4: 0
+                });
+            }
+            persistAppState();
+            renderAll();
+            showToast('Đã thêm dòng đại lý mới!', 'success');
+        }
+
+        function deleteAgentRow(type, idx) {
+            if (type === 'ck' && appState.ckAgents.length > 1) appState.ckAgents.splice(idx, 1);
+            if (type === 'net' && appState.netAgents.length > 1) appState.netAgents.splice(idx, 1);
+            if (type === 'bsl' && appState.bslAgents.length > 1) appState.bslAgents.splice(idx, 1);
+            if (type === 'debt' && appState.debtRows.length > 1) appState.debtRows.splice(idx, 1);
+            persistAppState();
+            renderAll();
+            showToast('Đã xóa dòng đại lý.', 'info');
+        }
+
+        // =========================================================================
+        // UPDATE ALL KPIs & CHARTS IN REAL TIME
+        // =========================================================================
+        function updateAllKpisAndCharts() {
+            // 1. CK KPIs
+            const ckSold = appState.ckAgents.reduce((s, a) => s + a.lk2026, 0);
+            const ckT10 = appState.ckAgents.reduce((s, a) => s + a.soldT10, 0);
+            const ckLk25 = appState.ckAgents.reduce((s, a) => s + a.lk2025, 0);
+            const ckKhLkT10 = appState.ckAgents.reduce((s, a) => s + a.khLkT10, 0);
+            const ckDk26 = appState.ckAgents.reduce((s, a) => s + a.dk2026, 0);
+
+            document.getElementById('kpi-ck-sold').innerText = formatVNNumber(ckSold) + ' đ';
+            document.getElementById('kpi-ck-t10').innerText = formatVNNumber(ckT10) + ' đ';
+            document.getElementById('kpi-ck-yoy').innerText = formatPct(ckSold, ckLk25);
+            document.getElementById('kpi-ck-kh-lk').innerText = formatPct(ckSold, ckKhLkT10);
+            document.getElementById('kpi-ck-kh-year').innerText = formatPct(ckSold, ckDk26);
+
+            // 2. NET KPIs
+            const netSold = appState.netAgents.reduce((s, a) => s + a.lk2026, 0);
+            const netT10 = appState.netAgents.reduce((s, a) => s + a.soldT10, 0);
+            const netLk25 = appState.netAgents.reduce((s, a) => s + a.lk2025, 0);
+            const netDk26 = appState.netAgents.reduce((s, a) => s + a.dk2026, 0);
+            const netForecast = appState.netAgents.reduce((s, a) => s + a.lk2026 + a.planT11 + a.planT12, 0);
+
+            document.getElementById('kpi-net-sold').innerText = formatVNNumber(netSold) + ' đ';
+            document.getElementById('kpi-net-t10').innerText = formatVNNumber(netT10) + ' đ';
+            document.getElementById('kpi-net-yoy').innerText = formatPct(netSold, netLk25);
+            document.getElementById('kpi-net-kh-year').innerText = formatPct(netSold, netDk26);
+            document.getElementById('kpi-net-forecast').innerText = formatVNNumber(netForecast) + ' đ';
+
+            // 3. BSL KPIs
+            const bslSold = appState.bslAgents.reduce((s, a) => s + a.lk2026, 0);
+            const bslDk26 = appState.bslAgents.reduce((s, a) => s + a.dk2026, 0);
+            const bslPlanQ4 = appState.bslAgents.reduce((s, a) => s + a.planT11 + a.planT12, 0);
+            const bslForecast = bslSold + bslPlanQ4;
+
+            document.getElementById('kpi-bsl-sold').innerText = formatVNNumber(bslSold) + ' đ';
+            document.getElementById('kpi-bsl-dk').innerText = formatVNNumber(bslDk26) + ' đ';
+            document.getElementById('kpi-bsl-plan').innerText = formatVNNumber(bslPlanQ4) + ' đ';
+            document.getElementById('kpi-bsl-target').innerText = formatVNNumber(bslForecast) + ' đ';
+
+            // 4. Debt KPIs
+            const debtCk = appState.debtRows.reduce((s, r) => s + r.debtCk, 0);
+            const debtNet = appState.debtRows.reduce((s, r) => s + r.debtNetBsl, 0);
+            const totalDebt = debtCk + debtNet;
+            const totalCollect = appState.debtRows.reduce((s, r) => s + r.w1 + r.w2 + r.w3 + r.w4, 0);
+            const remDebt = totalDebt - totalCollect;
+
+            document.getElementById('kpi-total-debt').innerText = formatVNNumber(totalDebt) + ' đ';
+            document.getElementById('kpi-debt-ck').innerText = formatVNNumber(debtCk) + ' đ';
+            document.getElementById('kpi-debt-net').innerText = formatVNNumber(debtNet) + ' đ';
+            document.getElementById('kpi-debt-plan').innerText = formatVNNumber(totalCollect) + ' đ';
+            document.getElementById('kpi-debt-rem').innerText = formatVNNumber(remDebt) + ' đ';
+            document.getElementById('kpi-debt-pct').innerText = totalDebt > 0 ? formatPct(totalCollect, totalDebt) : '100,0%';
+
+            // Update Bar & Doughnut Charts dynamically from appState.ckAgents
+            const activeAgents = appState.ckAgents.filter(a => a.lk2025 > 0 || a.khLkT10 > 0 || a.lk2026 > 0);
+            const labels = activeAgents.map(a => a.name);
+            const data2025 = activeAgents.map(a => Number((a.lk2025 / 1000000).toFixed(2)));
+            const dataKh26 = activeAgents.map(a => Number((a.khLkT10 / 1000000).toFixed(2)));
+            const dataSold26 = activeAgents.map(a => Number((a.lk2026 / 1000000).toFixed(2)));
+
+            if (barComparisonChartInstance) {
+                barComparisonChartInstance.data.labels = labels;
+                barComparisonChartInstance.data.datasets[0].data = data2025;
+                barComparisonChartInstance.data.datasets[1].data = dataKh26;
+                barComparisonChartInstance.data.datasets[2].data = dataSold26;
+                barComparisonChartInstance.update();
+            }
+
+            const shareAgents = appState.ckAgents.filter(a => a.lk2026 > 0);
+            const shareLabels = shareAgents.map(a => a.name);
+            const shareValues = shareAgents.map(a => Number((a.lk2026 / 1000000).toFixed(2)));
+            const totalMillions = (ckSold / 1000000).toFixed(2).replace('.', ',');
+            document.getElementById('doughnut-subtitle').innerText = `Tổng lũy kế: ${totalMillions} triệu đồng`;
+
+            // Top 1 & Top 2 summary
+            const sortedShare = [...shareAgents].sort((a, b) => b.lk2026 - a.lk2026);
+            if (sortedShare.length >= 2 && ckSold > 0) {
+                const top1Pct = ((sortedShare[0].lk2026 / ckSold) * 100).toFixed(1).replace('.', ',');
+                const top2Pct = ((sortedShare[1].lk2026 / ckSold) * 100).toFixed(1).replace('.', ',');
+                document.getElementById('doughnut-top-summary').innerHTML = `
+                    <span>Top 1: <strong class="text-green-brand">${sortedShare[0].name} (${top1Pct}%)</strong></span>
+                    <span>Top 2: <strong class="text-emerald-600">${sortedShare[1].name} (${top2Pct}%)</strong></span>
+                `;
+            }
+
+            if (doughnutShareChartInstance) {
+                doughnutShareChartInstance.data.labels = shareLabels;
+                doughnutShareChartInstance.data.datasets[0].data = shareValues;
+                doughnutShareChartInstance.update();
+            }
+        }
+
+        // =========================================================================
+        // MONTHLY GROWTH SECTION (FILTERABLE + EDITABLE IN EDIT MODE)
+        // =========================================================================
+        const MONTHS_LABELS = ['T1', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'T8', 'T9', 'T10', 'KH T11', 'KH T12'];
+
+        function getSeriesByFilter(group, agentKey) {
+            const agent = appState.monthlyDataset[agentKey] || appState.monthlyDataset.ALL_MARKET;
+            const actual = [];
+            const plan = [];
+
+            for (let i = 0; i < 12; i++) {
+                let aVal = 0, pVal = 0;
+                if (group === 'ALL') {
+                    aVal = agent.ckActual[i] + agent.netActual[i] + agent.bslActual[i];
+                    pVal = agent.ckPlan[i] + agent.netPlan[i] + agent.bslPlan[i];
+                } else if (group === 'CK') {
+                    aVal = agent.ckActual[i];
+                    pVal = agent.ckPlan[i];
+                } else if (group === 'NET') {
+                    aVal = agent.netActual[i];
+                    pVal = agent.netPlan[i];
+                } else if (group === 'BSL') {
+                    aVal = agent.bslActual[i];
+                    pVal = agent.bslPlan[i];
+                }
+                actual.push(aVal);
+                plan.push(pVal);
+            }
+
+            const momPercent = actual.map((val, idx) => {
+                if (idx === 0) return null;
+                const prev = actual[idx - 1];
+                if (prev === 0) return val > 0 ? 100 : 0;
+                return Number((((val - prev) / prev) * 100).toFixed(1));
+            });
+
+            return { agentName: agent.name, actual, plan, momPercent, notes: agent.notes };
+        }
+
+        function setMonthlyFilter(group, agentKey) {
+            currentGroupFilter = group;
+            currentAgentFilter = agentKey;
+
+            document.querySelectorAll('.mg-group-btn').forEach(btn => {
+                if (btn.dataset.group === group) {
+                    btn.className = 'mg-group-btn px-2.5 py-1.5 rounded-lg bg-green-brand text-white transition';
+                } else {
+                    btn.className = 'mg-group-btn px-2.5 py-1.5 rounded-lg text-slate-600 hover:bg-white transition';
+                }
+            });
+
+            const groupLabels = {
+                ALL: 'Tổng hợp (CK + NET + BSL)',
+                CK: 'Nhóm hàng Chiết Khấu (CK)',
+                NET: 'Nhóm hàng NET',
+                BSL: 'Nhóm hàng Vi sinh Basolus (BSL)'
+            };
+
+            const data = getSeriesByFilter(group, agentKey);
+
+            document.getElementById('monthly-chart-title').innerText =
+                `Biểu Đồ Tăng Trưởng Theo Tháng - ${groupLabels[group]} (${data.agentName})`;
+            document.getElementById('monthly-table-title').innerText =
+                `Bảng Phân Tích Tăng Trưởng Tháng: ${groupLabels[group]} • ${data.agentName}`;
+            document.getElementById('monthly-table-badge').innerText =
+                `${data.agentName} • ${groupLabels[group]}`;
+
+            renderMonthlyComboChart(data);
+            renderMonthlyGrowthTable(data);
+        }
+
+        function updateMonthlyCell(monthIdx, fieldType, rawVal) {
+            const agent = appState.monthlyDataset[currentAgentFilter];
+            if (!agent) return;
+            const val = parseVNNumber(rawVal);
+
+            // If viewing specific group, update that group directly; if viewing ALL, update CK array
+            const targetGroup = currentGroupFilter === 'ALL' ? 'CK' : currentGroupFilter;
+            if (fieldType === 'actual') {
+                if (targetGroup === 'CK') agent.ckActual[monthIdx] = val;
+                if (targetGroup === 'NET') agent.netActual[monthIdx] = val;
+                if (targetGroup === 'BSL') agent.bslActual[monthIdx] = val;
+            } else if (fieldType === 'plan') {
+                if (targetGroup === 'CK') agent.ckPlan[monthIdx] = val;
+                if (targetGroup === 'NET') agent.netPlan[monthIdx] = val;
+                if (targetGroup === 'BSL') agent.bslPlan[monthIdx] = val;
+            } else if (fieldType === 'note') {
+                agent.notes[monthIdx] = rawVal.trim();
+            }
+            persistAppState();
+            setMonthlyFilter(currentGroupFilter, currentAgentFilter);
+        }
+
+        function renderMonthlyComboChart(data) {
+            const ctx = document.getElementById('monthlyGrowthComboChart').getContext('2d');
+            if (monthlyComboChartInstance) monthlyComboChartInstance.destroy();
+
+            const actualMillions = data.actual.map(v => Number((v / 1000000).toFixed(2)));
+            const planMillions = data.plan.map(v => Number((v / 1000000).toFixed(2)));
+
+            monthlyComboChartInstance = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: MONTHS_LABELS,
+                    datasets: [
+                        {
+                            type: 'bar',
+                            label: 'Thực tế / Dự kiến (Tr đ)',
+                            data: actualMillions,
+                            backgroundColor: actualMillions.map((_, idx) => idx >= 10 ? 'rgba(0, 168, 79, 0.35)' : '#00873c'),
+                            borderColor: '#00873c',
+                            borderWidth: 1.5,
+                            borderRadius: 6,
+                            yAxisID: 'y'
+                        },
+                        {
+                            type: 'bar',
+                            label: 'Kế hoạch tháng (Tr đ)',
+                            data: planMillions,
+                            backgroundColor: 'rgba(245, 158, 11, 0.55)',
+                            borderColor: '#d97706',
+                            borderWidth: 1,
+                            borderRadius: 6,
+                            yAxisID: 'y'
+                        },
+                        {
+                            type: 'line',
+                            label: '% Tăng trưởng MoM',
+                            data: data.momPercent,
+                            borderColor: '#0284c7',
+                            backgroundColor: '#0284c7',
+                            borderWidth: 2.5,
+                            pointRadius: 4,
+                            pointHoverRadius: 6,
+                            tension: 0.3,
+                            spanGaps: true,
+                            yAxisID: 'y1'
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    interaction: { mode: 'index', intersect: false },
+                    plugins: {
+                        legend: {
+                            position: 'top',
+                            labels: { font: { family: 'Inter', size: 11, weight: '600' }, usePointStyle: true }
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    if (context.dataset.yAxisID === 'y1') {
+                                        const val = context.parsed.y;
+                                        if (val === null || val === undefined) return 'MoM: Cơ sở đầu kỳ (T1)';
+                                        return `% Tăng trưởng MoM: ${val > 0 ? '+' : ''}${val}%`;
+                                    }
+                                    return `${context.dataset.label}: ${context.parsed.y.toFixed(2)} triệu đ`;
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            type: 'linear',
+                            position: 'left',
+                            beginAtZero: true,
+                            grid: { color: '#f1f5f9' },
+                            title: { display: true, text: 'Doanh số (Triệu VNĐ)', font: { family: 'Inter', size: 11, weight: '600' }, color: '#334155' },
+                            ticks: { font: { family: 'Inter', size: 11 }, callback: v => v + ' tr' }
+                        },
+                        y1: {
+                            type: 'linear',
+                            position: 'right',
+                            grid: { drawOnChartArea: false },
+                            title: { display: true, text: 'Tăng trưởng MoM (%)', font: { family: 'Inter', size: 11, weight: '600' }, color: '#0284c7' },
+                            ticks: { font: { family: 'Inter', size: 11 }, callback: v => (v > 0 ? `+${v}%` : `${v}%`) }
+                        },
+                        x: {
+                            grid: { display: false },
+                            ticks: { font: { family: 'Inter', size: 11, weight: '700' } }
+                        }
+                    }
+                }
+            });
+        }
+
+        function renderMonthlyGrowthTable(data) {
+            const tbody = document.getElementById('monthly-growth-tbody');
+            tbody.innerHTML = '';
+
+            let totalPlan = 0, totalActual = 0;
+            const editAttr = isEditMode ? 'contenteditable="true"' : '';
+
+            for (let i = 0; i < 12; i++) {
+                const monthLabel = i < 10 ? `Tháng ${i + 1}/2026` : (i === 10 ? 'Kế hoạch T11/2026' : 'Kế hoạch T12/2026');
+                const planVal = data.plan[i];
+                const actVal = data.actual[i];
+                const isPlanRow = i >= 10;
+
+                totalPlan += planVal;
+                totalActual += actVal;
+
+                let diffHtml = '<span class="text-slate-400">Cơ sở T1</span>';
+                let momHtml = '<span class="text-slate-400">-</span>';
+
+                if (i > 0) {
+                    const diff = actVal - data.actual[i - 1];
+                    const mom = data.momPercent[i];
+                    const isPos = diff >= 0;
+                    diffHtml = `<span class="font-semibold ${isPos ? 'text-emerald-600' : 'text-rose-600'}">${isPos ? '+' : ''}${formatVNNumber(diff)}</span>`;
+
+                    if (mom !== null && mom !== undefined) {
+                        const badgeClass = mom > 0
+                            ? 'bg-emerald-100 text-emerald-800'
+                            : (mom < 0 ? 'bg-rose-100 text-rose-800' : 'bg-slate-100 text-slate-700');
+                        momHtml = `<span class="inline-block px-2 py-0.5 rounded-full font-bold ${badgeClass}">${mom > 0 ? '+' : ''}${mom}%</span>`;
+                    }
+                }
+
+                let achHtml = '<span class="text-slate-400">-</span>';
+                if (planVal > 0 && !isPlanRow) {
+                    const ach = ((actVal / planVal) * 100).toFixed(1);
+                    const achColor = parseFloat(ach) >= 100 ? 'text-emerald-700 font-bold' : (parseFloat(ach) >= 70 ? 'text-amber-700 font-semibold' : 'text-rose-600 font-semibold');
+                    achHtml = `<span class="${achColor}">${ach}%</span>`;
+                } else if (isPlanRow) {
+                    achHtml = '<span class="px-2 py-0.5 rounded bg-amber-100 text-amber-800 font-semibold">Mục tiêu</span>';
+                }
+
+                const tr = document.createElement('tr');
+                tr.className = isPlanRow ? 'bg-amber-50/30 hover:bg-amber-50/70' : 'hover:bg-slate-50';
+                tr.innerHTML = `
+                    <td class="py-2.5 px-3 font-bold text-slate-800 border-r">${monthLabel}</td>
+                    <td class="py-2.5 px-3 text-right border-r"><span ${editAttr} class="cell-editable" onblur="updateMonthlyCell(${i}, 'plan', this.innerText)">${formatVNNumber(planVal)}</span></td>
+                    <td class="py-2.5 px-3 text-right border-r font-bold ${isPlanRow ? 'text-amber-700' : 'text-green-brand'} bg-emerald-50/30"><span ${editAttr} class="cell-editable" onblur="updateMonthlyCell(${i}, 'actual', this.innerText)">${formatVNNumber(actVal)}</span></td>
+                    <td class="py-2.5 px-3 text-right border-r">${diffHtml}</td>
+                    <td class="py-2.5 px-3 text-center border-r">${momHtml}</td>
+                    <td class="py-2.5 px-3 text-center border-r">${achHtml}</td>
+                    <td class="py-2.5 px-4 text-slate-600"><span ${editAttr} class="cell-editable" onblur="updateMonthlyCell(${i}, 'note', this.innerText)">${data.notes[i]}</span></td>
+                `;
+                tbody.appendChild(tr);
+            }
+
+            const totalAch = totalPlan > 0 ? ((totalActual / totalPlan) * 100).toFixed(1) + '%' : '-';
+            const footTr = document.createElement('tr');
+            footTr.className = 'bg-red-50/80 font-extrabold text-red-700 border-t-2 border-red-200';
+            footTr.innerHTML = `
+                <td class="py-3 px-3 border-r">TỔNG CỘNG (T1 - KH T12)</td>
+                <td class="py-3 px-3 text-right border-r">${formatVNNumber(totalPlan)}</td>
+                <td class="py-3 px-3 text-right border-r text-green-brand">${formatVNNumber(totalActual)}</td>
+                <td class="py-3 px-3 text-right border-r text-slate-500">-</td>
+                <td class="py-3 px-3 text-center border-r text-slate-500">-</td>
+                <td class="py-3 px-3 text-center border-r">${totalAch}</td>
+                <td class="py-3 px-4 text-slate-700 font-semibold">Bao gồm thực tế T1–T10/2026 & kế hoạch T11–T12/2026</td>
+            `;
+            tbody.appendChild(footTr);
+        }
+
+        // =========================================================================
+        // GOOGLE SHEETS (APPS SCRIPT) INTEGRATION & QUICK PASTE
+        // =========================================================================
+        function openSheetModal(tab = 'sync') {
+            document.getElementById('modal-gsheet').classList.remove('hidden');
+            const savedUrl = localStorage.getItem(GS_URL_KEY) || '';
+            document.getElementById('input-gs-url').value = savedUrl;
+            switchModalTab(tab);
+        }
+
+        function closeSheetModal() {
+            document.getElementById('modal-gsheet').classList.add('hidden');
+        }
+
+        function switchModalTab(tab) {
+            ['sync', 'script', 'paste'].forEach(t => {
+                const btn = document.getElementById('tab-btn-' + t);
+                const panel = document.getElementById('tab-panel-' + t);
+                if (t === tab) {
+                    btn.className = 'px-4 py-2.5 rounded-t-xl bg-white text-green-brand border-t border-x border-slate-200 -mb-px';
+                    panel.classList.remove('hidden');
+                } else {
+                    btn.className = 'px-4 py-2.5 rounded-t-xl text-slate-600 hover:text-slate-900';
+                    panel.classList.add('hidden');
+                }
+            });
+        }
+
+        function saveGoogleSheetUrl() {
+            const url = document.getElementById('input-gs-url').value.trim();
+            if (!url) {
+                localStorage.removeItem(GS_URL_KEY);
+                updateGsBadge(false);
+                showToast('Đã xóa liên kết Google Sheet URL.', 'info');
+                return;
+            }
+            localStorage.setItem(GS_URL_KEY, url);
+            updateGsBadge(true);
+            showToast('Đã lưu URL Google Apps Script thành công!', 'success');
+        }
+
+        function updateGsBadge(isConnected) {
+            const badge = document.getElementById('gs-status-badge');
+            const quickBtn = document.getElementById('btn-quick-sync');
+            if (isConnected) {
+                badge.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800';
+                badge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-emerald-600 animate-pulse"></span> Đã nối Google Sheet';
+                quickBtn.classList.remove('hidden');
+            } else {
+                badge.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-100 text-slate-600';
+                badge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-slate-400"></span> Lưu cục bộ (Local)';
+                quickBtn.classList.add('hidden');
+            }
+        }
+
+        function logSyncMessage(msg, isError = false) {
+            const box = document.getElementById('sync-log-box');
+            box.classList.remove('hidden');
+            box.className = `rounded-xl p-3 text-xs border ${isError ? 'bg-rose-50 border-rose-200 text-rose-800' : 'bg-emerald-50 border-emerald-200 text-emerald-800'}`;
+            box.innerText = msg;
+        }
+
+        async function syncFromGoogleSheet() {
+            const url = (document.getElementById('input-gs-url').value || localStorage.getItem(GS_URL_KEY) || '').trim();
+            if (!url) {
+                openSheetModal('sync');
+                logSyncMessage('Vui lòng nhập URL Web App của Google Apps Script trước khi đồng bộ.', true);
+                return;
+            }
+
+            showToast('Đang kéo dữ liệu mới nhất từ Google Sheet...', 'info');
+            try {
+                const res = await fetch(url);
+                const data = await res.json();
+                if (data.status !== 'success') {
+                    throw new Error(data.message || 'Lỗi phản hồi từ Apps Script');
+                }
+
+                // Map returned sheet rows to appState if non-empty
+                if (Array.isArray(data.ckSales) && data.ckSales.length > 0) {
+                    appState.ckAgents = data.ckSales.map((r, i) => ({
+                        id: 'gs_ck_' + i,
+                        name: String(r[0] || '').trim(),
+                        isNew: parseVNNumber(r[1]) === 0 && parseVNNumber(r[7]) > 0,
+                        lk2025: parseVNNumber(r[1]),
+                        yr2025: parseVNNumber(r[2]),
+                        khT10: parseVNNumber(r[3]),
+                        khLkT10: parseVNNumber(r[4]),
+                        dk2026: parseVNNumber(r[5]),
+                        soldT10: parseVNNumber(r[6]),
+                        lk2026: parseVNNumber(r[7]),
+                        planT11: parseVNNumber(r[8]) || 0,
+                        planT12: parseVNNumber(r[9]) || 0
+                    }));
+                }
+
+                if (Array.isArray(data.netSales) && data.netSales.length > 0) {
+                    appState.netAgents = data.netSales.map((r, i) => ({
+                        id: 'gs_net_' + i,
+                        name: String(r[0] || '').trim(),
+                        net2025: parseVNNumber(r[1]),
+                        dk2026: parseVNNumber(r[2]),
+                        lk2025: parseVNNumber(r[3]),
+                        khLkT10: parseVNNumber(r[4]),
+                        soldT10: parseVNNumber(r[5]),
+                        lk2026: parseVNNumber(r[6]),
+                        planT11: parseVNNumber(r[7]) || 0,
+                        planT12: parseVNNumber(r[8]) || 0
+                    }));
+                }
+
+                if (Array.isArray(data.bslSales) && data.bslSales.length > 0) {
+                    appState.bslAgents = data.bslSales.map((r, i) => ({
+                        id: 'gs_bsl_' + i,
+                        name: String(r[0] || '').trim(),
+                        bsl2025: parseVNNumber(r[1]),
+                        dk2026: parseVNNumber(r[2]),
+                        lk2025: parseVNNumber(r[3]),
+                        khLkT10: parseVNNumber(r[4]),
+                        lk2026: parseVNNumber(r[5]),
+                        planT11: parseVNNumber(r[6]) || 0,
+                        planT12: parseVNNumber(r[7]) || 0,
+                        note: String(r[8] || '')
+                    }));
+                }
+
+                if (Array.isArray(data.debtRows) && data.debtRows.length > 0) {
+                    appState.debtRows = data.debtRows.map((r, i) => ({
+                        id: 'gs_debt_' + i,
+                        name: String(r[1] || r[0] || '').trim(),
+                        dsCk: parseVNNumber(r[2]),
+                        debtCk: parseVNNumber(r[3]),
+                        dsNetBsl: parseVNNumber(r[4]),
+                        debtNetBsl: parseVNNumber(r[5]),
+                        w1: parseVNNumber(r[6]),
+                        w2: parseVNNumber(r[7]),
+                        w3: parseVNNumber(r[8]),
+                        w4: parseVNNumber(r[9])
+                    }));
+                }
+
+                persistAppState();
+                renderAll();
+                const msg = `Đồng bộ thành công từ Google Sheet lúc ${new Date().toLocaleTimeString('vi-VN')}!`;
+                logSyncMessage(msg, false);
+                showToast(msg, 'success');
+            } catch (err) {
+                const errMsg = `Không thể đồng bộ: ${err.message}. Hãy kiểm tra quyền truy cập Web App là "Anyone".`;
+                logSyncMessage(errMsg, true);
+                showToast('Lỗi đồng bộ Google Sheet!', 'error');
+            }
+        }
+
+        async function pushToGoogleSheet() {
+            const url = (document.getElementById('input-gs-url').value || localStorage.getItem(GS_URL_KEY) || '').trim();
+            if (!url) {
+                logSyncMessage('Vui lòng nhập URL Web App trước khi lưu lên Google Sheet.', true);
+                return;
+            }
+
+            const payload = {
+                meta: appState.meta,
+                summary: {
+                    ckSold: appState.ckAgents.reduce((s, a) => s + a.lk2026, 0),
+                    netSold: appState.netAgents.reduce((s, a) => s + a.lk2026, 0),
+                    totalDebt: appState.debtRows.reduce((s, r) => s + r.debtCk + r.debtNetBsl, 0)
+                },
+                ckAgents: appState.ckAgents,
+                netAgents: appState.netAgents,
+                bslAgents: appState.bslAgents,
+                debtRows: appState.debtRows
+            };
+
+            showToast('Đang gửi dữ liệu lên Google Sheet...', 'info');
+            try {
+                await fetch(url, {
+                    method: 'POST',
+                    mode: 'no-cors',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                const msg = `Đã đẩy dữ liệu lên Google Sheet (tab WEB_SYNC_LOG) lúc ${new Date().toLocaleTimeString('vi-VN')}!`;
+                logSyncMessage(msg, false);
+                showToast(msg, 'success');
+            } catch (err) {
+                logSyncMessage('Lỗi khi gửi dữ liệu lên Google Sheet: ' + err.message, true);
+                showToast('Lỗi gửi dữ liệu!', 'error');
+            }
+        }
+
+        function copyAppsScriptCode() {
+            const textarea = document.getElementById('apps-script-source');
+            textarea.select();
+            textarea.setSelectionRange(0, 99999);
+            try {
+                document.execCommand('copy');
+                document.getElementById('copy-script-text').innerText = 'Đã sao chép!';
+                showToast('Đã sao chép mã Google Apps Script vào bộ nhớ tạm!', 'success');
+                setTimeout(() => {
+                    document.getElementById('copy-script-text').innerText = 'Sao chép Code Apps Script';
+                }, 2500);
+            } catch (e) {
+                showToast('Vui lòng bôi đen và nhấn Ctrl+C để sao chép.', 'info');
+            }
+        }
+
+        // Apply Pasted TSV/CSV Data from Google Sheets / Excel
+        function applyPastedTableData() {
+            const target = document.getElementById('paste-target-table').value;
+            const raw = document.getElementById('paste-raw-area').value.trim();
+            if (!raw) {
+                showToast('Vui lòng dán dữ liệu vào khung trước khi áp dụng.', 'error');
+                return;
+            }
+
+            const lines = raw.split(/\r?\n/).filter(l => l.trim().length > 0);
+            const parsedRows = lines.map(line => line.split('\t').map(c => c.trim())).filter(cols => {
+                const first = (cols[0] || '').toLowerCase();
+                return first && !first.startsWith('tổng') && !first.startsWith('đại lý');
+            });
+
+            if (parsedRows.length === 0) {
+                showToast('Không nhận diện được dòng dữ liệu hợp lệ.', 'error');
+                return;
+            }
+
+            if (target === 'ck') {
+                appState.ckAgents = parsedRows.map((c, i) => ({
+                    id: 'paste_ck_' + i,
+                    name: c[0],
+                    isNew: parseVNNumber(c[1]) === 0 && parseVNNumber(c[7]) > 0,
+                    lk2025: parseVNNumber(c[1]),
+                    yr2025: parseVNNumber(c[2]),
+                    khT10: parseVNNumber(c[3]),
+                    khLkT10: parseVNNumber(c[4]),
+                    dk2026: parseVNNumber(c[5]),
+                    soldT10: parseVNNumber(c[6]),
+                    lk2026: parseVNNumber(c[7]),
+                    planT11: parseVNNumber(c[8]) || 0,
+                    planT12: parseVNNumber(c[9]) || 0
+                }));
+            } else if (target === 'net') {
+                appState.netAgents = parsedRows.map((c, i) => ({
+                    id: 'paste_net_' + i,
+                    name: c[0],
+                    net2025: parseVNNumber(c[1]),
+                    dk2026: parseVNNumber(c[2]),
+                    lk2025: parseVNNumber(c[3]),
+                    khLkT10: parseVNNumber(c[4]),
+                    soldT10: parseVNNumber(c[5]),
+                    lk2026: parseVNNumber(c[6]),
+                    planT11: parseVNNumber(c[7]) || 0,
+                    planT12: parseVNNumber(c[8]) || 0
+                }));
+            } else if (target === 'bsl') {
+                appState.bslAgents = parsedRows.map((c, i) => ({
+                    id: 'paste_bsl_' + i,
+                    name: c[0],
+                    bsl2025: parseVNNumber(c[1]),
+                    dk2026: parseVNNumber(c[2]),
+                    lk2025: parseVNNumber(c[3]),
+                    khLkT10: parseVNNumber(c[4]),
+                    lk2026: parseVNNumber(c[5]),
+                    planT11: parseVNNumber(c[6]) || 0,
+                    planT12: parseVNNumber(c[7]) || 0,
+                    note: c[8] || ''
+                }));
+            } else if (target === 'debt') {
+                appState.debtRows = parsedRows.map((c, i) => {
+                    const hasStt = !isNaN(parseInt(c[0], 10)) && c.length >= 6;
+                    const offset = hasStt ? 1 : 0;
+                    return {
+                        id: 'paste_debt_' + i,
+                        name: c[offset] || 'Đại lý',
+                        dsCk: parseVNNumber(c[offset + 1]),
+                        debtCk: parseVNNumber(c[offset + 2]),
+                        dsNetBsl: parseVNNumber(c[offset + 3]),
+                        debtNetBsl: parseVNNumber(c[offset + 4]),
+                        w1: parseVNNumber(c[offset + 5]),
+                        w2: parseVNNumber(c[offset + 6]),
+                        w3: parseVNNumber(c[offset + 7]),
+                        w4: parseVNNumber(c[offset + 8])
+                    };
+                });
+            }
+
+            persistAppState();
+            renderAll();
+            closeSheetModal();
+            showToast(`Đã cập nhật ${parsedRows.length} dòng dữ liệu từ Google Sheet / Excel!`, 'success');
+        }
+
+        // JSON Export / Import & Reset Confirmation
+        function exportJSONFile() {
+            const blob = new Blob([JSON.stringify(appState, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'BCKD_ChauHoangKhang_T10_2026.json';
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast('Đã xuất file dữ liệu JSON!', 'success');
+        }
+
+        function importJSONFile(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const imported = JSON.parse(e.target.result);
+                    if (imported && imported.ckAgents && imported.netAgents) {
+                        appState = imported;
+                        persistAppState();
+                        renderAll();
+                        showToast('Đã nhập dữ liệu từ file JSON thành công!', 'success');
+                    } else {
+                        showToast('File JSON không đúng định dạng báo cáo.', 'error');
+                    }
+                } catch (err) {
+                    showToast('Lỗi đọc file JSON: ' + err.message, 'error');
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        function openResetConfirm() {
+            document.getElementById('modal-reset').classList.remove('hidden');
+        }
+
+        function closeResetConfirm() {
+            document.getElementById('modal-reset').classList.add('hidden');
+        }
+
+        function confirmResetDefault() {
+            localStorage.removeItem(STORAGE_KEY);
+            appState = getDefaultState();
+            persistAppState();
+            renderAll();
+            closeResetConfirm();
+            showToast('Đã khôi phục toàn bộ số liệu chuẩn BCKD Khang T10/26!', 'success');
+        }
+
+        // =========================================================================
+        // INITIALIZE CHARTS & APP ON WINDOW LOAD
+        // =========================================================================
+        window.onload = function () {
+            const savedUrl = localStorage.getItem(GS_URL_KEY);
+            updateGsBadge(!!savedUrl);
+
+            // 1. Initialize Bar Comparison Chart
+            const ctxBar = document.getElementById('barComparisonChart').getContext('2d');
+            barComparisonChartInstance = new Chart(ctxBar, {
+                type: 'bar',
+                data: {
+                    labels: [],
+                    datasets: [
+                        { label: 'LK T10/2025 (Tr)', data: [], backgroundColor: '#94a3b8', borderRadius: 6 },
+                        { label: 'KH LK T10/2026 (Tr)', data: [], backgroundColor: '#f59e0b', borderRadius: 6 },
+                        { label: 'Thực bán LK T10/2026 (Tr)', data: [], backgroundColor: '#00873c', borderRadius: 6 }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { position: 'top', labels: { font: { family: 'Inter', size: 11, weight: '600' }, usePointStyle: true } },
+                        tooltip: {
+                            callbacks: {
+                                label: ctx => ctx.dataset.label + ': ' + ctx.parsed.y.toFixed(2) + ' triệu đ'
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            grid: { color: '#f1f5f9' },
+                            ticks: { font: { family: 'Inter', size: 11 }, callback: v => v + ' tr' }
+                        },
+                        x: {
+                            grid: { display: false },
+                            ticks: { font: { family: 'Inter', size: 11, weight: '600' } }
+                        }
+                    }
+                }
+            });
+
+            // 2. Initialize Doughnut Contribution Chart
+            const ctxDoughnut = document.getElementById('doughnutShareChart').getContext('2d');
+            doughnutShareChartInstance = new Chart(ctxDoughnut, {
+                type: 'doughnut',
+                data: {
+                    labels: [],
+                    datasets: [{
+                        data: [],
+                        backgroundColor: ['#00873c', '#00a84f', '#0d9488', '#f59e0b', '#3b82f6', '#64748b', '#8b5cf6', '#ec4899'],
+                        borderWidth: 2,
+                        borderColor: '#ffffff'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    cutout: '62%',
+                    plugins: {
+                        legend: { position: 'bottom', labels: { font: { family: 'Inter', size: 10, weight: '500' }, boxWidth: 10, padding: 10 } },
+                        tooltip: {
+                            callbacks: {
+                                label: function(ctx) {
+                                    const val = ctx.parsed;
+                                    const total = ctx.dataset.data.reduce((a, b) => a + b, 0);
+                                    const pct = total > 0 ? ((val / total) * 100).toFixed(1) : '0.0';
+                                    return `${ctx.label}: ${val.toFixed(2)} tr (${pct}%)`;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+
+            // Render entire interactive report
+            renderAll();
+        };
+    </script>
+</body>
+</html>

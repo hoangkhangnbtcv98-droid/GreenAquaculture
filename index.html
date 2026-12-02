@@ -964,80 +964,448 @@
                         </button>
                     </div>
 
-                    <textarea id="apps-script-source" readonly rows="13" class="w-full font-mono text-[11px] bg-slate-900 text-emerald-300 p-3.5 rounded-xl border border-slate-700 focus:outline-none">/**
- * GREEN AQUACULTURE - API ĐỒNG BỘ 2 CHIỀU BÁO CÁO KINH DOANH (BCKD Khang T10/26)
- * Đọc và ghi dữ liệu trực tiếp từ các sheet: BCKD, DS, Net, BSL, NO
+                    <textarea id="apps-script-source" readonly rows="16" class="w-full font-mono text-[11px] bg-slate-900 text-emerald-300 p-3.5 rounded-xl border border-slate-700 focus:outline-none">/**
+ * GREEN AQUACULTURE - API DONG BO 2 CHIEU BAO CAO KINH DOANH (BCKD KHANG T10-26)
+ * Dan toan bo noi dung nay vao tep Ma.gs tren Google Apps Script.
+ * Goi URL kem ?refresh=1 de bo qua cache va lay du lieu moi ngay.
  */
+
+var CACHE_KEY = 'payload_v1';
+var CACHE_SECONDS = 120;
+var CACHE_MAX_CHARS = 50000; // gioi han cache la 100KB/gia tri, chua du tieng Viet nhieu byte
 
 function doGet(e) {
   try {
+    var cache = CacheService.getScriptCache();
+    var force = e &amp;&amp; e.parameter &amp;&amp; e.parameter.refresh === '1';
+
+    if (!force) {
+      var hit = cache.get(CACHE_KEY);
+      if (hit) {
+        return ContentService.createTextOutput(hit)
+          .setMimeType(ContentService.MimeType.JSON);
+      }
+    }
+
     var ss = SpreadsheetApp.getActiveSpreadsheet();
+    if (!ss) {
+      throw new Error('Khong tim thay Google Spreadsheet dang gan voi script.');
+    }
+
+    var ckParsed = parseMonthlySalesSheet(ss, ['DS', 'BCKD', 'CK', 'Doanh so CK', 'Doanh số CK'], 'CK');
+    var netParsed = parseMonthlySalesSheet(ss, ['Net', 'NET', 'Doanh so Net', 'Doanh số Net'], 'NET');
+    var bslParsed = parseBslSheet(ss, ['BSL', 'Basolus', 'Doanh so BSL', 'Doanh số BSL']);
+    var debtParsed = parseDebtSheet(ss, ['NO', 'CongNo', 'Công nợ', 'No', 'CN']);
+
     var result = {
       status: 'success',
       updatedAt: new Date().toISOString(),
-      ckSales: readSheetRows(ss, ['BCKD', 'DS'], 12),
-      netSales: readSheetRows(ss, ['Net', 'NET'], 8),
-      bslSales: readSheetRows(ss, ['BSL', 'Basolus'], 7),
-      debtRows: readSheetRows(ss, ['NO', 'CongNo'], 10)
+      ckSales: ckParsed.rows,
+      netSales: netParsed.rows,
+      bslSales: bslParsed.rows,
+      debtRows: debtParsed.rows,
+      monthlySeries: {
+        CK: ckParsed.monthly,
+        NET: netParsed.monthly,
+        BSL: bslParsed.monthly
+      }
     };
-    return ContentService.createTextOutput(JSON.stringify(result))
+
+    var json = JSON.stringify(result);
+    if (json.length &lt; CACHE_MAX_CHARS) {
+      cache.put(CACHE_KEY, json, CACHE_SECONDS);
+    }
+
+    return ContentService.createTextOutput(json)
       .setMimeType(ContentService.MimeType.JSON);
   } catch (err) {
     return ContentService.createTextOutput(JSON.stringify({
       status: 'error',
-      message: err.toString()
+      message: err &amp;&amp; err.message ? err.message : String(err)
     })).setMimeType(ContentService.MimeType.JSON);
   }
 }
 
 function doPost(e) {
+  var lock = LockService.getScriptLock();
+  var locked = false;
   try {
+    if (!e || !e.postData || !e.postData.contents) {
+      throw new Error('Du lieu POST rong hoac khong hop le.');
+    }
+
+    // Cho toi da 20 giay de tranh ghi de khi nhieu nguoi dong bo cung luc
+    lock.waitLock(20000);
+    locked = true;
+
     var payload = JSON.parse(e.postData.contents);
     var ss = SpreadsheetApp.getActiveSpreadsheet();
-
-    // Lưu bản sao lưu JSON vào tab WEB_SYNC_LOG để kiểm tra và đối chiếu an toàn
     var logSheet = ss.getSheetByName('WEB_SYNC_LOG');
     if (!logSheet) {
       logSheet = ss.insertSheet('WEB_SYNC_LOG');
-      logSheet.appendRow(['Thời gian đồng bộ', 'Nhân viên', 'Tổng DS CK', 'Tổng DS NET', 'Tổng Công Nợ', 'Dữ liệu JSON']);
+      logSheet.appendRow(['Thoi gian dong bo', 'Nhan vien', 'Tong DS CK', 'Tong DS NET', 'Tong Cong No', 'Du lieu JSON']);
     }
+
+    // Mot o Google Sheets toi da 50.000 ky tu -&gt; cat bot de khong bi loi
+    var jsonText = JSON.stringify(payload);
+    if (jsonText.length &gt; 49000) {
+      jsonText = jsonText.slice(0, 49000);
+    }
+
     logSheet.appendRow([
       new Date(),
-      payload.meta ? payload.meta.repName : 'Châu Hoàng Khang',
-      payload.summary ? payload.summary.ckSold : 0,
-      payload.summary ? payload.summary.netSold : 0,
-      payload.summary ? payload.summary.totalDebt : 0,
-      JSON.stringify(payload)
+      payload.meta &amp;&amp; payload.meta.repName ? payload.meta.repName : 'Chau Hoang Khang',
+      payload.summary &amp;&amp; payload.summary.ckSold ? payload.summary.ckSold : 0,
+      payload.summary &amp;&amp; payload.summary.netSold ? payload.summary.netSold : 0,
+      payload.summary &amp;&amp; payload.summary.totalDebt ? payload.summary.totalDebt : 0,
+      jsonText
     ]);
+
+    CacheService.getScriptCache().remove(CACHE_KEY);
 
     return ContentService.createTextOutput(JSON.stringify({
       status: 'success',
-      message: 'Đã lưu dữ liệu từ Web Report vào Google Sheet thành công!'
+      message: 'Da luu du lieu tu Web Report vao Google Sheet thanh cong!'
     })).setMimeType(ContentService.MimeType.JSON);
   } catch (err) {
     return ContentService.createTextOutput(JSON.stringify({
       status: 'error',
-      message: err.toString()
+      message: err &amp;&amp; err.message ? err.message : String(err)
     })).setMimeType(ContentService.MimeType.JSON);
+  } finally {
+    if (locked) lock.releaseLock();
   }
 }
 
-function readSheetRows(ss, candidateNames, minCols) {
-  var sheet = null;
-  for (var i = 0; i < candidateNames.length; i++) {
-    sheet = ss.getSheetByName(candidateNames[i]);
-    if (sheet) break;
+function cleanNum(val) {
+  if (typeof val === 'number') {
+    return isFinite(val) ? Math.round(val) : 0;
   }
-  if (!sheet) return [];
-  var data = sheet.getDataRange().getValues();
+  if (val === null || val === undefined) return 0;
+
+  var s = String(val).trim();
+  if (!s || s === '-' || s === '(-)' || s.charAt(0) === '#' || s.indexOf('%') !== -1) {
+    return 0;
+  }
+
+  var isParenNeg = /^\(.*\)$/.test(s);
+  if (isParenNeg) {
+    s = s.slice(1, -1).trim();
+  }
+
+  var lastDot = s.lastIndexOf('.');
+  var lastComma = s.lastIndexOf(',');
+  if (lastDot &gt; -1 &amp;&amp; lastComma &gt; -1) {
+    if (lastComma &gt; lastDot) {
+      s = s.split('.').join('').replace(',', '.');
+    } else {
+      s = s.split(',').join('');
+    }
+  } else if (lastDot &gt; -1) {
+    var dotParts = s.split('.');
+    if (dotParts.length &gt; 2 || (dotParts[1] &amp;&amp; dotParts[1].length === 3)) {
+      s = dotParts.join('');
+    }
+  } else if (lastComma &gt; -1) {
+    var commaParts = s.split(',');
+    if (commaParts.length &gt; 2 || (commaParts[1] &amp;&amp; commaParts[1].length === 3)) {
+      s = commaParts.join('');
+    } else {
+      s = commaParts.join('.');
+    }
+  }
+
+  s = s.replace(/[^0-9.-]/g, '');
+  var n = parseFloat(s);
+  if (!isFinite(n)) return 0;
+
+  n = Math.round(n);
+  return isParenNeg ? -Math.abs(n) : n;
+}
+
+function isSkipRow(name) {
+  var low = String(name || '').trim().toLowerCase();
+  if (!low || low === '-' || low === 'stt' || low === 'tt') return true;
+
+  // Khop chinh xac de khong bo sot dai ly co ten bat dau bang "Dai ly ..."
+  if (
+    low === 'tổng' || low === 'tong' ||
+    low.indexOf('tổng ') === 0 || low.indexOf('tong ') === 0 ||
+    low === 'đại lý' || low === 'dai ly' ||
+    low === 'tên đại lý' || low === 'ten dai ly'
+  ) {
+    return true;
+  }
+
+  if (
+    low.indexOf('doanh số') === 0 ||
+    low.indexOf('doanh so') === 0 ||
+    low.indexOf('theo dõi') === 0 ||
+    low.indexOf('trạng thái') === 0 ||
+    low.indexOf('đăng ký') === 0 ||
+    low.indexOf('đăngkí') === 0 ||
+    low.indexOf('đã bán') === 0 ||
+    low.indexOf('ghi chú') === 0
+  ) {
+    return true;
+  }
+  return false;
+}
+
+function findSheetByNames(ss, candidates) {
+  for (var i = 0; i &lt; candidates.length; i++) {
+    var sh = ss.getSheetByName(candidates[i]);
+    if (sh) return sh;
+  }
+  return null;
+}
+
+function extractAgentName(row) {
+  if (!Array.isArray(row)) return '';
+  var c0 = String(row[0] || '').trim();
+  var c1 = String(row[1] || '').trim();
+  var numLike = /^-?\d[\d.,]*$/;
+  if (/^\d+$/.test(c0) &amp;&amp; c1.length &gt; 1 &amp;&amp; !numLike.test(c1)) {
+    return c1;
+  }
+  if (!c0 &amp;&amp; c1.length &gt; 1 &amp;&amp; !numLike.test(c1)) {
+    return c1;
+  }
+  return c0;
+}
+
+function createZeroMonths() {
+  return [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+}
+
+function sumRange(arr, startIdx, endIdx) {
+  var total = 0;
+  var safeStart = Math.max(0, startIdx);
+  var safeEnd = Math.min(arr.length, endIdx);
+  for (var i = safeStart; i &lt; safeEnd; i++) {
+    total += cleanNum(arr[i]);
+  }
+  return total;
+}
+
+function parseMonthlySalesSheet(ss, candidates, groupKey) {
+  var sheet = findSheetByNames(ss, candidates);
+  var emptyMonthly = {
+    actual: createZeroMonths(),
+    plan: createZeroMonths()
+  };
+  if (!sheet) return { rows: [], monthly: emptyMonthly };
+
+  var vals = sheet.getDataRange().getValues();
   var rows = [];
-  for (var r = 1; r < data.length; r++) {
-    var name = String(data[r][0] || '').trim();
-    if (!name || name.toLowerCase().indexOf('tổng') === 0 || name.toLowerCase().indexOf('đại lý') === 0) continue;
-    rows.push(data[r].slice(0, minCols));
+  var monthActualSum = createZeroMonths();
+  var monthPlanSum = createZeroMonths();
+
+  for (var r = 0; r &lt; vals.length; r++) {
+    var row = vals[r];
+    var name = extractAgentName(row);
+    if (isSkipRow(name)) continue;
+
+    var hasSttCol = (/^\d+$/.test(String(row[0] || '').trim()) &amp;&amp; String(row[1] || '').trim() === name);
+    var startCol = hasSttCol ? 2 : 1;
+
+    var actMonths = [];
+    for (var m = 0; m &lt; 12; m++) {
+      var vAct = cleanNum(row[startCol + m]);
+      actMonths.push(vAct);
+      // T11, T12 la ke hoach, khong tinh vao doanh so thuc
+      if (m &lt; 10) monthActualSum[m] += vAct;
+    }
+
+    var extraNums = [];
+    for (var c = startCol + 12; c &lt; row.length; c++) {
+      var raw = String(row[c] || '').trim();
+      if (!raw || raw.indexOf('%') !== -1 || raw.charAt(0) === '#') continue;
+      extraNums.push(cleanNum(row[c]));
+    }
+
+    var totalYear = extraNums.length &gt; 0 ? extraNums[0] : sumRange(actMonths, 0, 12);
+    var soldT10 = actMonths[9] || 0;
+    var lkT10 = sumRange(actMonths, 0, 10);
+    var planT11 = actMonths[10] || 0;
+    var planT12 = actMonths[11] || 0;
+    var dk2026 = extraNums.length &gt; 1 ? extraNums[1] : (lkT10 + planT11 + planT12);
+
+    monthPlanSum[10] += planT11;
+    monthPlanSum[11] += planT12;
+
+    if (groupKey === 'CK') {
+      rows.push([
+        name,
+        0,
+        totalYear,
+        0,
+        0,
+        dk2026,
+        soldT10,
+        lkT10,
+        planT11,
+        planT12
+      ]);
+    } else if (groupKey === 'NET') {
+      rows.push([
+        name,
+        0,
+        dk2026,
+        0,
+        0,
+        soldT10,
+        lkT10,
+        planT11,
+        planT12
+      ]);
+    }
   }
-  return rows;
-}</textarea>
+
+  return {
+    rows: rows,
+    monthly: {
+      actual: monthActualSum,
+      plan: monthPlanSum
+    }
+  };
+}
+
+function parseBslSheet(ss, candidates) {
+  var sheet = findSheetByNames(ss, candidates);
+  var emptyMonthly = {
+    actual: createZeroMonths(),
+    plan: createZeroMonths()
+  };
+  if (!sheet) return { rows: [], monthly: emptyMonthly };
+
+  var vals = sheet.getDataRange().getValues();
+  var agentMap = {};
+  var monthActualSum = createZeroMonths();
+  var monthPlanSum = createZeroMonths();
+  var currentMode = 'ACTUAL';
+
+  for (var r = 0; r &lt; vals.length; r++) {
+    var row = vals[r];
+    var joinedUpper = row.join(' ').toUpperCase();
+    if (joinedUpper.indexOf('ĐĂNG KÝ') !== -1 || joinedUpper.indexOf('ĐĂNGKÝ') !== -1 || joinedUpper.indexOf('ĐĂNG KÍ') !== -1) {
+      currentMode = 'PLAN';
+    } else if (joinedUpper.indexOf('ĐÃ BÁN') !== -1) {
+      currentMode = 'ACTUAL';
+    }
+
+    var name = extractAgentName(row);
+    if (isSkipRow(name)) continue;
+
+    var hasSttCol = (/^\d+$/.test(String(row[0] || '').trim()) &amp;&amp; String(row[1] || '').trim() === name);
+    var startCol = hasSttCol ? 2 : 1;
+    var mVals = [];
+    for (var m = 0; m &lt; 12; m++) {
+      mVals.push(cleanNum(row[startCol + m]));
+    }
+
+    if (!agentMap[name]) {
+      agentMap[name] = {
+        name: name,
+        lk2026: 0,
+        planT11: 0,
+        planT12: 0,
+        dk2026: 0
+      };
+    }
+
+    if (currentMode === 'ACTUAL') {
+      var lk10 = sumRange(mVals, 0, 10);
+      agentMap[name].lk2026 += lk10;
+      for (var i = 0; i &lt; 10; i++) monthActualSum[i] += mVals[i];
+    } else {
+      var p11 = mVals[10] || 0;
+      var p12 = mVals[11] || 0;
+      var sumReg = sumRange(mVals, 0, 12);
+      agentMap[name].planT11 += p11;
+      agentMap[name].planT12 += p12;
+      agentMap[name].dk2026 += sumReg;
+      for (var j = 0; j &lt; 12; j++) monthPlanSum[j] += mVals[j];
+    }
+  }
+
+  var rows = [];
+  var keys = Object.keys(agentMap);
+  for (var k = 0; k &lt; keys.length; k++) {
+    var ag = agentMap[keys[k]];
+    if (ag.lk2026 !== 0 || ag.planT11 !== 0 || ag.planT12 !== 0 || ag.dk2026 !== 0) {
+      rows.push([
+        ag.name,
+        0,
+        ag.dk2026,
+        0,
+        0,
+        ag.lk2026,
+        ag.planT11,
+        ag.planT12,
+        'Đồng bộ từ Sheet BSL'
+      ]);
+    }
+  }
+
+  return {
+    rows: rows,
+    monthly: {
+      actual: monthActualSum,
+      plan: monthPlanSum
+    }
+  };
+}
+
+function parseDebtSheet(ss, candidates) {
+  var sheet = findSheetByNames(ss, candidates);
+  if (!sheet) return { rows: [] };
+
+  var vals = sheet.getDataRange().getValues();
+  var rows = [];
+  var stt = 1;
+
+  for (var r = 0; r &lt; vals.length; r++) {
+    var row = vals[r];
+    var c0 = String(row[0] || '').trim();
+    var c1 = String(row[1] || '').trim();
+    var hasStt = /^\d+$/.test(c0) &amp;&amp; c1.length &gt; 1;
+    var name = hasStt ? c1 : c0;
+    if (isSkipRow(name)) continue;
+
+    var startCol = hasStt ? 2 : 1;
+    var nums = [];
+    for (var c = startCol; c &lt; Math.min(row.length, startCol + 10); c++) {
+      nums.push(cleanNum(row[c]));
+    }
+
+    var hasAnyNonZero = false;
+    for (var nIdx = 0; nIdx &lt; nums.length; nIdx++) {
+      if (nums[nIdx] !== 0) {
+        hasAnyNonZero = true;
+        break;
+      }
+    }
+
+    if (hasAnyNonZero) {
+      rows.push([
+        String(stt++),
+        name,
+        nums[0] || 0,
+        nums[1] || 0,
+        nums[2] || 0,
+        nums[3] || 0,
+        nums[4] || 0,
+        nums[5] || 0,
+        nums[6] || 0,
+        nums[7] || 0
+      ]);
+    }
+  }
+
+  return { rows: rows };
+}
+</textarea>
                 </div>
 
                 <!-- TAB 3: PASTE FROM EXCEL / GOOGLE SHEET -->
@@ -1097,6 +1465,8 @@ function readSheetRows(ss, candidateNames, minCols) {
     <script>
         const STORAGE_KEY = 'GA_BCKD_KHANG_T10_2026_V2';
         const GS_URL_KEY = 'GA_BCKD_GS_URL_V2';
+        // Dan URL Web App vao day de moi thiet bi tu dong dong bo (de trong neu muon nhap tay)
+        const DEFAULT_GS_URL = '';
 
         // Default accurate dataset matching BCKD Khang T10/26
         function getDefaultState() {
@@ -2177,28 +2547,74 @@ function readSheetRows(ss, candidateNames, minCols) {
             box.innerText = msg;
         }
 
-        async function syncFromGoogleSheet() {
-            const url = (document.getElementById('input-gs-url').value || localStorage.getItem(GS_URL_KEY) || '').trim();
+        function getGsUrl() {
+            const el = document.getElementById('input-gs-url');
+            return ((el && el.value) || localStorage.getItem(GS_URL_KEY) || DEFAULT_GS_URL || '').trim();
+        }
+
+        function normName(s) {
+            return String(s || '').toLowerCase().replace(/\s+/g, ' ').trim();
+        }
+
+        // Giu lai cac cot ma Apps Script khong cung cap (tra ve 0) de khong xoa so lieu cu
+        function mergeKeep(oldList, newList, keepFields) {
+            const map = {};
+            (oldList || []).forEach(o => { map[normName(o.name)] = o; });
+            return newList.map(n => {
+                const old = map[normName(n.name)];
+                if (old) {
+                    keepFields.forEach(f => { if (!n[f] && old[f]) n[f] = old[f]; });
+                }
+                return { n, old };
+            });
+        }
+
+        // Cap nhat bieu do tang truong theo thang (toan thi truong)
+        function mergeMonthlySeries(series) {
+            const target = appState.monthlyDataset && appState.monthlyDataset.ALL_MARKET;
+            if (!series || !target) return;
+            const keys = { CK: ['ckActual', 'ckPlan'], NET: ['netActual', 'netPlan'], BSL: ['bslActual', 'bslPlan'] };
+            Object.keys(keys).forEach(g => {
+                const s = series[g];
+                if (!s) return;
+                const aKey = keys[g][0], pKey = keys[g][1];
+                if (Array.isArray(s.actual) && s.actual.some(v => v)) {
+                    for (let i = 0; i < 10; i++) target[aKey][i] = Number(s.actual[i]) || 0;
+                }
+                if (Array.isArray(s.plan)) {
+                    for (let i = 0; i < 12; i++) {
+                        if (s.plan[i]) target[pKey][i] = Number(s.plan[i]) || 0;
+                    }
+                }
+            });
+        }
+
+        async function syncFromGoogleSheet(silent = false) {
+            silent = silent === true;
+            const url = getGsUrl();
             if (!url) {
-                openSheetModal('sync');
-                logSyncMessage('Vui lòng nhập URL Web App của Google Apps Script trước khi đồng bộ.', true);
+                if (!silent) {
+                    openSheetModal('sync');
+                    logSyncMessage('Vui lòng nhập URL Web App của Google Apps Script trước khi đồng bộ.', true);
+                }
                 return;
             }
 
-            showToast('Đang kéo dữ liệu mới nhất từ Google Sheet...', 'info');
+            if (!silent) showToast('Đang kéo dữ liệu mới nhất từ Google Sheet...', 'info');
             try {
-                const res = await fetch(url);
+                // Bấm tay: thêm refresh=1 để bỏ qua cache 2 phút của Apps Script
+                const fetchUrl = silent ? url : url + (url.indexOf('?') > -1 ? '&' : '?') + 'refresh=1';
+                const res = await fetch(fetchUrl);
                 const data = await res.json();
                 if (data.status !== 'success') {
                     throw new Error(data.message || 'Lỗi phản hồi từ Apps Script');
                 }
 
-                // Map returned sheet rows to appState if non-empty
                 if (Array.isArray(data.ckSales) && data.ckSales.length > 0) {
-                    appState.ckAgents = data.ckSales.map((r, i) => ({
+                    const list = data.ckSales.map((r, i) => ({
                         id: 'gs_ck_' + i,
                         name: String(r[0] || '').trim(),
-                        isNew: parseVNNumber(r[1]) === 0 && parseVNNumber(r[7]) > 0,
+                        isNew: false,
                         lk2025: parseVNNumber(r[1]),
                         yr2025: parseVNNumber(r[2]),
                         khT10: parseVNNumber(r[3]),
@@ -2209,10 +2625,14 @@ function readSheetRows(ss, candidateNames, minCols) {
                         planT11: parseVNNumber(r[8]) || 0,
                         planT12: parseVNNumber(r[9]) || 0
                     }));
+                    appState.ckAgents = mergeKeep(appState.ckAgents, list, ['lk2025', 'khT10', 'khLkT10']).map(x => {
+                        x.n.isNew = !x.n.lk2025 && x.n.lk2026 > 0;
+                        return x.n;
+                    });
                 }
 
                 if (Array.isArray(data.netSales) && data.netSales.length > 0) {
-                    appState.netAgents = data.netSales.map((r, i) => ({
+                    const list = data.netSales.map((r, i) => ({
                         id: 'gs_net_' + i,
                         name: String(r[0] || '').trim(),
                         net2025: parseVNNumber(r[1]),
@@ -2224,10 +2644,11 @@ function readSheetRows(ss, candidateNames, minCols) {
                         planT11: parseVNNumber(r[7]) || 0,
                         planT12: parseVNNumber(r[8]) || 0
                     }));
+                    appState.netAgents = mergeKeep(appState.netAgents, list, ['net2025', 'lk2025', 'khLkT10']).map(x => x.n);
                 }
 
                 if (Array.isArray(data.bslSales) && data.bslSales.length > 0) {
-                    appState.bslAgents = data.bslSales.map((r, i) => ({
+                    const list = data.bslSales.map((r, i) => ({
                         id: 'gs_bsl_' + i,
                         name: String(r[0] || '').trim(),
                         bsl2025: parseVNNumber(r[1]),
@@ -2239,6 +2660,10 @@ function readSheetRows(ss, candidateNames, minCols) {
                         planT12: parseVNNumber(r[7]) || 0,
                         note: String(r[8] || '')
                     }));
+                    appState.bslAgents = mergeKeep(appState.bslAgents, list, ['bsl2025', 'lk2025', 'khLkT10']).map(x => {
+                        if (x.old && x.old.note) x.n.note = x.old.note;
+                        return x.n;
+                    });
                 }
 
                 if (Array.isArray(data.debtRows) && data.debtRows.length > 0) {
@@ -2256,20 +2681,22 @@ function readSheetRows(ss, candidateNames, minCols) {
                     }));
                 }
 
+                mergeMonthlySeries(data.monthlySeries);
+
                 persistAppState();
                 renderAll();
                 const msg = `Đồng bộ thành công từ Google Sheet lúc ${new Date().toLocaleTimeString('vi-VN')}!`;
                 logSyncMessage(msg, false);
-                showToast(msg, 'success');
+                if (!silent) showToast(msg, 'success');
             } catch (err) {
                 const errMsg = `Không thể đồng bộ: ${err.message}. Hãy kiểm tra quyền truy cập Web App là "Anyone".`;
                 logSyncMessage(errMsg, true);
-                showToast('Lỗi đồng bộ Google Sheet!', 'error');
+                showToast(silent ? 'Chưa đồng bộ được Google Sheet, đang dùng dữ liệu đã lưu.' : 'Lỗi đồng bộ Google Sheet!', silent ? 'info' : 'error');
             }
         }
 
         async function pushToGoogleSheet() {
-            const url = (document.getElementById('input-gs-url').value || localStorage.getItem(GS_URL_KEY) || '').trim();
+            const url = getGsUrl();
             if (!url) {
                 logSyncMessage('Vui lòng nhập URL Web App trước khi lưu lên Google Sheet.', true);
                 return;
@@ -2293,7 +2720,7 @@ function readSheetRows(ss, candidateNames, minCols) {
                 await fetch(url, {
                     method: 'POST',
                     mode: 'no-cors',
-                    headers: { 'Content-Type': 'application/json' },
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
                     body: JSON.stringify(payload)
                 });
                 const msg = `Đã đẩy dữ liệu lên Google Sheet (tab WEB_SYNC_LOG) lúc ${new Date().toLocaleTimeString('vi-VN')}!`;
@@ -2462,8 +2889,7 @@ function readSheetRows(ss, candidateNames, minCols) {
         // INITIALIZE CHARTS & APP ON WINDOW LOAD
         // =========================================================================
         window.onload = function () {
-            const savedUrl = localStorage.getItem(GS_URL_KEY);
-            updateGsBadge(!!savedUrl);
+            updateGsBadge(!!getGsUrl());
 
             // 1. Initialize Bar Comparison Chart
             const ctxBar = document.getElementById('barComparisonChart').getContext('2d');
@@ -2535,8 +2961,11 @@ function readSheetRows(ss, candidateNames, minCols) {
                 }
             });
 
-            // Render entire interactive report
+            // Render entire interactive report (du lieu da luu truoc, hien ngay)
             renderAll();
+
+            // Tu dong keo du lieu moi tu Apps Script (neu da co URL)
+            if (getGsUrl()) syncFromGoogleSheet(true);
         };
     </script>
 </body>
